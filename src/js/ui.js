@@ -560,12 +560,12 @@
             },
             hints: function () {
                 var cur = menuOpts[menuFocus] || {};
-                var keys = menuOpts.length > MENU_PAGE ? [['▲ ▼', 'Scroll']] : [];
-                keys.push(cur.keep ? ['OK', 'Play / pause'] : ['OK', 'Confirm']);
-                if (cur.alt) keys.push(['Right', cur.altLabel || 'More']);
-                if (cur.alt2 && !menuBack) keys.push(['Left', cur.alt2Label || 'More']);
-                else keys.push(['◀', menuBack ? 'Back' : 'Close']);
-                keys.push(['Back', 'Cancel']);
+                var keys = menuOpts.length > MENU_PAGE ? [['▲ ▼', 'Rolar']] : [];
+                keys.push(cur.keep ? ['OK', 'Reproduzir / pausar'] : ['OK', 'Confirmar']);
+                if (cur.alt) keys.push(['Right', cur.altLabel || 'Mais']);
+                if (cur.alt2 && !menuBack) keys.push(['Left', cur.alt2Label || 'Mais']);
+                else keys.push(['◀', menuBack ? 'Voltar' : 'Fechar']);
+                keys.push(['Back', 'Cancelar']);
                 return keys;
             },
             rows: function () { return children($('menu-list')).map(function (li) { return [li]; }); },

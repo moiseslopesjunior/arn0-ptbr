@@ -21,7 +21,7 @@ window.LAUNCHER_CONFIG = {
         // On your TV, confirm the id in All apps (Yellow) if the tile is missing.
         { id: 'com.samsung.tv.coba.livetv', label: 'TV', brand: 'livetv' },
         // Built-in: opens Samsung TV Settings via ApplicationControl (not a store app id).
-        { action: 'tvsettings', label: 'TV Settings', brand: 'tvsettings' },
+        { action: 'tvsettings', label: 'Config. TV', brand: 'tvsettings' },
         { id: 'org.tizen.browser', label: 'Internet', brand: 'internet' },
         { id: 'xvvl3S1TT1.TizenTubeStandalone', label: 'YouTube', brand: 'youtube' },
         { id: 'rJeHak5zRg.Spotify', label: 'Spotify' },
@@ -44,24 +44,21 @@ window.LAUNCHER_CONFIG = {
     //   'inapp'          show the input full screen inside the launcher (Back returns)
     inputMethod: 'switch+viewer',
 
-    locale: 'en-GB',
+    locale: 'pt-BR',
 
     theme: {
         // Bundled photo used when Background is Photo/Rotate (key from js/wallpapers.js).
-        // Fresh installs default to Live Bing via prefs; set wallpaper here only if you want Photo mode.
+        // Fresh installs default to Live Immich via prefs; set wallpaper here only if you want Photo mode.
         wallpaper: 'forest'
     },
 
     /*
-     * Live backgrounds (Settings → Background → Live). Providers: Bing, NASA APOD,
-     * Wikimedia, Unsplash, Immich, or Mix. Only URLs/titles are cached locally — never
+     * Live backgrounds (Settings → Background → Live). Providers: Immich (shared album) and
+     * Photos (saved wallpapers). Only URLs/titles are cached locally — never
      * image files. Photos are fetched on demand (one at a time) with a small recent history.
      */
     liveWallpaper: {
-        market: 'en-GB',        // Bing regional edition (en-GB, de-DE, fr-FR, it-IT, …)
-        unsplashAccessKey: null, // optional seed; prefer Settings → Background on the TV
-        immichLink: null,        // optional Immich shared album link; prefer Settings → Background
-        unsplashCollection: null // optional Unsplash collection id; null = popular photos, one per day
+        immichLink: null        // optional Immich shared album link; prefer Settings → Background
     },
 
     /*
@@ -99,9 +96,9 @@ window.LAUNCHER_CONFIG = {
         volume: 0.08,
         minGapMs: 45,
         presets: {
-            soft: { label: 'Soft', freq: 620, ms: 30, type: 'sine' },
-            warm: { label: 'Warm', freq: 520, ms: 44, type: 'triangle' },
-            bright: { label: 'Bright', freq: 1040, ms: 30, type: 'triangle' }
+            soft: { label: 'Suave', freq: 620, ms: 30, type: 'sine' },
+            warm: { label: 'Quente', freq: 520, ms: 44, type: 'triangle' },
+            bright: { label: 'Brilhante', freq: 1040, ms: 30, type: 'triangle' }
         },
         move: { freq: 880, ms: 38, type: 'triangle' },
         edge: { freq: 200, ms: 70, type: 'sine' },

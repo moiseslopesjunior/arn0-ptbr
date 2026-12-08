@@ -14,18 +14,16 @@ const plain = (v) => JSON.parse(JSON.stringify(v));
 const A = { id: 'a', title: 'A' };
 const B = { id: 'b', title: 'B' };
 const CUSTOM = { id: 'custom:1', title: 'Mine', custom: true };
-const SOMA = { id: 'x', genres: ['ambient'], pls: { mp3: 'p1', aac: 'p2' }, title: 'X' };
 
-test('all channels: stations, then SomaFM by group, then Your list', function () {
+test('all channels: stations, then Your list', function () {
     const list = P.navList({
-        mode: 'all', stations: [A, B], customs: [CUSTOM],
-        somaGroups: [{ genre: 'ambient', channels: [SOMA] }]
+        mode: 'all', stations: [A, B], customs: [CUSTOM]
     });
-    assert.deepEqual(plain(list.map(function (it) { return it.key; })), ['a', 'b', 'somafm:x', 'custom:1']);
+    assert.deepEqual(plain(list.map(function (it) { return it.key; })), ['a', 'b', 'custom:1']);
 });
 
 test('your list mode holds only Your list', function () {
-    const list = P.navList({ mode: 'list', stations: [A], customs: [CUSTOM], somaGroups: [{ genre: 'g', channels: [SOMA] }] });
+    const list = P.navList({ mode: 'list', stations: [A], customs: [CUSTOM] });
     assert.deepEqual(plain(list.map(function (it) { return it.key; })), ['custom:1']);
 });
 
@@ -36,13 +34,11 @@ test('favourites mode keeps saved order and skips entries that no longer exist',
             { type: 'station', id: 'b' },
             { type: 'station', id: 'gone' },
             { type: 'custom', id: 'custom:1' },
-            { type: 'soma', id: 'x', title: 'X', genre: 'ambient', pls: SOMA.pls },
             { type: 'playlist', id: 'pl9', title: 'Late night' }
         ]
     });
-    assert.deepEqual(plain(list.map(function (it) { return it.key; })), ['b', 'custom:1', 'somafm:x', 'playlist:pl9']);
-    assert.deepEqual(plain(list[2].soma.genres), ['ambient']);
-    assert.equal(list[3].playlist.name, 'Late night');
+    assert.deepEqual(plain(list.map(function (it) { return it.key; })), ['b', 'custom:1', 'playlist:pl9']);
+    assert.equal(list[2].playlist.name, 'Late night');
 });
 
 test('Next moves to the following station and wraps round', function () {

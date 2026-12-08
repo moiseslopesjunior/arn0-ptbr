@@ -20,7 +20,7 @@
 
     function fetchImmichLinkData() {
         var s = parseImmichLink(LiveState.immichLink);
-        if (!s) return Promise.reject(new Error('Immich share link required'));
+        if (!s) return Promise.reject(new Error('Link de compartilhamento do Immich obrigatório'));
         return xhrGet(immichApi('/shared-links/me?' + s.query), null, false, IMMICH_XHR_MS);
     }
 
@@ -157,7 +157,7 @@
         if (LiveState.stream.immichAlbum) return Promise.resolve(LiveState.stream.immichAlbum);
         return fetchImmichLinkData().then(function (link) {
             var s = parseImmichLink(LiveState.immichLink);
-            if (!link.album || !link.album.id) throw new Error('Immich link is not an album');
+            if (!link.album || !link.album.id) throw new Error('O link do Immich não é um álbum');
             LiveState.stream.immichAlbum = {
                 id: link.album.id,
                 name: (link.album && link.album.albumName) || '',

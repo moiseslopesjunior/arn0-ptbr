@@ -22,16 +22,12 @@ test('LIVE_POOLS expose numeric labels and stepped sizes', function () {
     assert.ok(pools.normal.plan < pools.large.plan);
 });
 
-test('pickBatch is a function reflecting the current pool', function () {
+test('pickBatch reflects the current pool for the solo provider', function () {
     var ctx = createLauncherSandbox({
         prefs: {
             wallpaper: {
                 mode: 'live',
-                liveProvider: 'bing',
-                mixEnabled: {
-                    bing: true, nasa: false, wikimedia: false, unsplash: false, immich: false
-                },
-                liveMultiSelect: true,
+                liveProvider: 'immich',
                 livePool: 'large',
                 interval: '15m',
                 random: true
@@ -39,99 +35,53 @@ test('pickBatch is a function reflecting the current pool', function () {
         }
     });
     assert.equal(typeof ctx.LiveWallpaper.pickBatch, 'function');
-    // Solo Bing is capped to BING_WINDOW (8), even when livePool is large.
-    assert.equal(ctx.LiveWallpaper.pickBatch(), 8);
+    assert.equal(ctx.LiveWallpaper.pickBatch(), 10);
     ctx.Prefs.get().wallpaper.livePool = 'small';
     ctx.Prefs.save();
     assert.equal(ctx.LiveWallpaper.pickBatch(), 3);
-    // Non-Bing sources use the full pool pick size.
-    ctx.Prefs.get().wallpaper.liveProvider = 'nasa';
-    ctx.Prefs.get().wallpaper.mixEnabled.nasa = true;
-    ctx.Prefs.get().wallpaper.livePool = 'large';
-    ctx.Prefs.save();
-    assert.equal(ctx.LiveWallpaper.pickBatch(), 10);
 });
 
-test('Mix stream keys follow enabled sources only', function () {
+test('effective ahead and plan size follow the pool for solo sources', function () {
     var ctx = createLauncherSandbox({
         prefs: {
             wallpaper: {
                 mode: 'live',
-                liveProvider: 'mix',
-                mixEnabled: {
-                    bing: false, nasa: true, wikimedia: true, unsplash: false, immich: false
-                },
-                liveMultiSelect: true,
-                livePool: 'small',
-                interval: '15m',
-                random: false
-            }
-        }
-    });
-    assert.equal(ctx.LiveWallpaper.provider(), 'mix');
-    assert.equal(
-        Array.prototype.slice.call(ctx.LiveWallpaper.orderedMixKeys()).join(','),
-        'nasa,wikimedia'
-    );
-    assert.equal(
-        Array.prototype.slice.call(ctx.LiveWallpaper.enabledSourceKeys()).sort().join(','),
-        'nasa,wikimedia'
-    );
-});
-
-test('Mix keeps shallow ahead/plan (not full livePool)', function () {
-    var ctx = createLauncherSandbox({
-        prefs: {
-            wallpaper: {
-                mode: 'live',
-                liveProvider: 'mix',
-                mixEnabled: {
-                    bing: true, nasa: true, wikimedia: true,
-                    wallhaven: true, unsplash: false, immich: false
-                },
-                liveMultiSelect: true,
+                liveProvider: 'immich',
                 livePool: 'large',
                 interval: '15m',
                 random: false
             }
         }
     });
-    assert.equal(ctx.LiveWallpaper.provider(), 'mix');
-    // Boot phase: 1 ahead / short plan even when Queue is 40.
-    assert.equal(ctx.LiveWallpaper.effectiveAhead(), ctx.LiveWallpaper.MIX_AHEAD_BOOT);
-    assert.equal(ctx.LiveWallpaper.planSize(), ctx.LiveWallpaper.MIX_PLAN_BOOT);
-    assert.ok(ctx.LiveWallpaper.MIX_AHEAD_FULL < ctx.LiveWallpaper.LIVE_POOLS.large.ahead);
-    assert.ok(ctx.LiveWallpaper.MIX_PLAN_FULL < ctx.LiveWallpaper.LIVE_POOLS.large.plan);
-    // Solo still uses the pool size.
-    ctx.LiveWallpaper.setSoloProvider('nasa');
     assert.equal(ctx.LiveWallpaper.effectiveAhead(), 40);
     assert.equal(ctx.LiveWallpaper.planSize(), 15);
 });
 
-test('Mix Shuffle permutes provider order only', function () {
+test('shuffle permutes the remaining provider order only', function () {
     var ctx = createLauncherSandbox({
         prefs: {
             wallpaper: {
                 mode: 'live',
-                liveProvider: 'mix',
-                mixEnabled: {
-                    bing: true, nasa: true, wikimedia: true, unsplash: false, immich: false
-                },
-                liveMultiSelect: true,
+                liveProvider: 'immich',
                 livePool: 'small',
                 interval: '15m',
                 random: false
             }
         }
     });
+    // Configure both remaining sources so they are ready in the sandbox.
+    ctx.LiveState.immichLink = 'https://photos.example/share/KEY';
+    ctx.Wallpaper = { savedPool: function () {
+        return [{ key: 'photos:p1', file: 'https://example.test/p1-long-enough.jpg' }];
+    } };
     function keys(list) {
         return Array.prototype.slice.call(list).join(',');
     }
-    assert.equal(keys(ctx.LiveWallpaper.orderedMixKeys()), 'bing,nasa,wikimedia');
+    assert.equal(keys(ctx.LiveWallpaper.orderedMixKeys()), 'immich,photos');
     ctx.Prefs.get().wallpaper.random = true;
     ctx.Prefs.save();
     ctx.LiveWallpaper.reshuffleMixOrder();
     var shuffled = keys(ctx.LiveWallpaper.orderedMixKeys()).split(',');
-    assert.equal(shuffled.slice().sort().join(','), 'bing,nasa,wikimedia');
-    assert.equal(shuffled.length, 3);
+    assert.equal(shuffled.slice().sort().join(','), 'immich,photos');
+    assert.equal(shuffled.length, 2);
 });

@@ -11,141 +11,150 @@
 
     var TOPICS = [
         {
-            title: 'Home screen',
+            title: 'Tela inicial',
             body: [
-                'Home shows the clock, your apps, and a lower shelf for HDMI consoles or Quick picks.',
-                'Hold OK on an app, console, or Quick pick to pick it up; the hint bar then shows ' +
-                    'Options for the tile. While it is picked up, ◀▶ swap it with its neighbour, ▲ opens ' +
-                    'its options (consoles only — rename, artwork, HDMI port, Remove), ▼ removes it from ' +
-                    'Home, and OK or Back drops it in its new place.',
-                'Removing an app from Home this way just hides it there — it still opens from All apps, ' +
-                    'at the end of the Apps row. Removing a console or Quick pick deletes that tile for good ' +
-                    '(consoles can be re-added later; Quick picks can be added again from the + tile).',
-                'Hold OK on a tile inside All apps to pin it back onto Home instead of just opening it.',
-                'Settings → Home chooses what the lower shelf shows: Consoles, Quick picks, or hidden ' +
-                    '(apps-only Home).'
+                'A Home mostra o relógio, seus aplicativos e uma prateleira inferior para entradas HDMI ou ' +
+                    'Escolhas rápidas.',
+                'Segure OK em um app, entrada ou escolha rápida para pegá-lo; a barra de dicas mostra então as ' +
+                    'Opções do bloco. Enquanto estiver pego, ◀▶ troca com o vizinho, ▲ abre suas opções ' +
+                    '(somente entradas — renomear, arte, porta HDMI, Remover), ▼ o remove da Home, e OK ou ' +
+                    'Voltar o solta no novo lugar.',
+                'Remover um app da Home desta forma apenas o oculta ali — ele ainda abre em Todos os apps, no ' +
+                    'fim da linha de Aplicativos. Remover uma entrada ou escolha rápida apaga esse bloco para ' +
+                    'sempre (entradas podem ser adicionadas de novo depois; Escolhas rápidas podem ser ' +
+                    'adicionadas novamente pelo bloco +).',
+                'Segure OK em um bloco dentro de Todos os apps para fixá-lo de volta na Home em vez de apenas ' +
+                    'abri-lo.',
+                'Configurações → Início escolhe o que a prateleira inferior mostra: Entradas, Escolhas ' +
+                    'rápidas ou oculta (Home só com apps).'
             ]
         },
         {
-            title: 'Quick picks',
+            title: 'Escolhas rápidas',
             body: [
-                'Quick picks is a shelf of shortcuts you choose yourself — apps, consoles, radio stations, ' +
-                    'playlists, background modes, or a specific live-photo provider.',
-                'Add one from the + tile at the end of the Quick picks shelf on Home, or from ' +
-                    'Settings → Home → Quick picks → Add shortcut. Both open the same card-style picker: ' +
-                    'choose a type, then — depending on the type — a station, genre, playlist, console, or ' +
-                    'background mode to finish it.',
-                'Radio shortcuts can point at one built-in station, one SomaFM channel, one of your own ' +
-                    'custom stream URLs, or the whole “Your list · all streams” entry, which steps through ' +
-                    'every custom stream you have added with Next.',
-                'Console shortcuts reuse a console you already set up, or create a brand-new one on the ' +
-                    'spot via “Add new console…” without leaving the picker.',
-                'Background shortcuts can set a flat mode (Photo, Off) or a specific Live provider; their ' +
-                    'tile shows a live thumbnail once one is cached, and keeps it refreshed automatically.',
-                'Two one-tap shortcuts need no setup: Screen saver jumps straight into it (Back returns to ' +
-                    'where you were), and Samsung Home opens the TV’s own Smart Hub.',
-                'On Home, hold OK on a shortcut to pick it up, ◀▶ to move it, ▼ to remove it, and OK or ' +
-                    'Back to drop it in place — the same convention as apps and consoles.',
-                'In Settings → Home → Quick picks, tap OK to remove a shortcut (with a confirm), or hold OK ' +
-                    'to pick it up and use ▲▼ to reorder, since that list scrolls vertically.',
-                'Up to 23 shortcuts fit on the shelf, scrolling left/right like Apps and Consoles.'
+                'Escolhas rápidas é uma prateleira de atalhos que você mesmo escolhe — apps, entradas, ' +
+                    'emissoras de rádio, playlists, modos de plano de fundo ou uma fonte específica de fotos ' +
+                    'ao vivo.',
+                'Adicione uma pelo bloco + no fim da prateleira de Escolhas rápidas na Home, ou em ' +
+                    'Configurações → Início → Escolhas rápidas → Adicionar atalho. Ambas abrem o mesmo ' +
+                    'seletor em forma de cartão: escolha um tipo e então — dependendo do tipo — uma ' +
+                    'emissora, gênero, playlist, entrada ou modo de plano de fundo para finalizar.',
+                'Atalhos de rádio podem apontar para uma de suas próprias URLs de stream personalizadas, ou ' +
+                    'para a entrada “Sua lista · todas as streams”, que percorre cada stream personalizado ' +
+                    'que você adicionou com Próxima.',
+                'Atalhos de entrada reutilizam uma entrada que você já configurou, ou criam uma nova na hora ' +
+                    'via “Adicionar nova entrada…” sem sair do seletor.',
+                'Atalhos de plano de fundo podem definir um modo simples (Foto, Desligado) ou uma fonte Ao ' +
+                    'vivo específica; o bloco deles mostra uma miniatura ao vivo assim que uma é armazenada ' +
+                    'em cache e a mantém atualizada automaticamente.',
+                'Dois atalhos de um toque não precisam de configuração: Protetor de tela entra direto nele ' +
+                    '(Voltar retorna aonde você estava), e Samsung Home abre o Smart Hub da própria TV.',
+                'Na Home, segure OK em um atalho para pegá-lo, ◀▶ para movê-lo, ▼ para removê-lo, e OK ou ' +
+                    'Voltar para soltá-lo no lugar — a mesma convenção de apps e entradas.',
+                'Em Configurações → Início → Escolhas rápidas, toque OK para remover um atalho (com ' +
+                    'confirmação) ou segure OK para pegá-lo e use ▲▼ para reordenar, já que essa lista rola ' +
+                    'verticalmente.',
+                'Até 23 atalhos cabem na prateleira, rolando para a esquerda/direita como Aplicativos e ' +
+                    'Entradas.'
             ]
         },
         {
-            title: 'Consoles (HDMI)',
+            title: 'Entradas (HDMI)',
             body: [
-                'Add a console from the + tile on the Consoles shelf, or from Quick picks → Console → ' +
-                    'Add new console…; either way, pick its HDMI port, a brand (for matching artwork and ' +
-                    'color), and a name.',
-                'Hold OK on a console tile on Home to pick it up, then press ▲ for its options menu: HDMI ' +
-                    'port, Logo, Color, Opens (switch the TV input, or stay inside the launcher), Rename, ' +
-                    'and Remove.',
-                '“Opens” controls what pressing the tile does: switching the real TV input (so Game Mode ' +
-                    'still applies) or staying in-app with Back returning to Home — useful for things like a ' +
-                    'media box reached through its own app rather than a physical HDMI port.',
-                'Consoles can also be added as Quick picks shortcuts while the shelf itself is set to ' +
-                    'Quick picks, not just when it is set to Consoles.',
-                'Settings → Home → Consoles lists every console the same way, no matter which shelf is ' +
-                    'active: tap OK on one for its Options menu, or hold OK to pick it up and use ▲▼ to ' +
-                    'reorder it, with an Add console row at the top.',
-                'Hold OK on a console Quick pick (while picked up on Home) and press ▲ for the same ' +
-                    'Options menu — the shortcut updates to match whatever you change.'
+                'Adicione uma entrada pelo bloco + na prateleira de Entradas, ou em Escolhas rápidas → ' +
+                    'Entrada → Adicionar nova entrada…; de qualquer forma, escolha a porta HDMI, uma marca ' +
+                    '(para combinar arte e cor) e um nome.',
+                'Segure OK em um bloco de entrada na Home para pegá-lo e pressione ▲ para o menu de opções: ' +
+                    'porta HDMI, Logo, Cor, Abrir (alterna a entrada da TV ou permanece dentro do launcher), ' +
+                    'Renomear e Remover.',
+                '“Abrir” controla o que acontece ao pressionar o bloco: alternar a entrada real da TV (para ' +
+                    'o Modo Jogo ainda valer) ou permanecer no app com Voltar retornando à Home — útil para ' +
+                    'coisas como uma caixa de mídia acessada pelo próprio app em vez de uma porta HDMI física.',
+                'Entradas também podem ser adicionadas como atalhos de Escolhas rápidas enquanto a ' +
+                    'prateleira estiver definida como Escolhas rápidas, não apenas quando estiver definida ' +
+                    'como Entradas.',
+                'Configurações → Início → Entradas lista todas as entradas da mesma forma, independentemente ' +
+                    'de qual prateleira está ativa: toque OK em uma para o menu de Opções, ou segure OK para ' +
+                    'pegá-la e use ▲▼ para reordená-la, com uma linha Adicionar entrada no topo.',
+                'Segure OK em uma escolha rápida de entrada (enquanto estiver pegada na Home) e pressione ▲ ' +
+                    'para o mesmo menu de Opções — o atalho é atualizado para refletir qualquer mudança que ' +
+                    'você fizer.'
             ]
         },
         {
-            title: 'Live backgrounds',
+            title: 'Planos de fundo ao vivo',
             body: [
-                'Settings → Atmosphere → Background offers Off, a single Photo, Rotate through your own ' +
-                    'photos, or Live.',
-                'Live sources: Bing, NASA APOD, Wikimedia Picture of the Day, Wallhaven (SFW), Unsplash ' +
-                    '(needs a free Access Key), Immich (a shared album link), or your own pinned Photos.',
-                'Mix Mode Off plays one source; On lets you pick several sources from a checklist and it ' +
-                    'shuffles between them, never repeating a source back-to-back.',
-                'Wallhaven lets you narrow to specific topics; Unsplash lets you pick a collection; Immich ' +
-                    'needs a shared album link pasted in from its web app.',
-                'Pin a Live photo you like — from the screen saver (hold OK → Keep this picture) or from ' +
-                    'Settings → Atmosphere → Background — so it is always available even when offline, and ' +
-                    'shows up under Rotate.',
-                'A Quick pick can point at a specific Live provider (its tile shows that provider’s own ' +
-                    'thumbnail) or at the generic Live photos mode (whichever provider is currently active).'
+                'Configurações → Atmosfera → Plano de fundo oferece Desligado, uma única Foto, Girar por ' +
+                    'suas próprias fotos ou Ao vivo.',
+                'Fontes Ao vivo: Immich (um link de álbum compartilhado) ou suas próprias Fotos fixadas.',
+                'Immich precisa de um link de álbum compartilhado colado a partir do app web dele.',
+                'Fixe uma foto Ao vivo de que você goste — pelo protetor de tela (segure OK → Manter esta ' +
+                    'foto) ou em Configurações → Atmosfera → Plano de fundo — para que esteja sempre ' +
+                    'disponível mesmo offline e apareça em Girar.',
+                'Uma escolha rápida pode apontar para uma fonte Ao vivo específica (o bloco dela mostra a ' +
+                    'miniatura própria dessa fonte) ou para o modo genérico Fotos ao vivo (a fonte que ' +
+                    'estiver ativa no momento).'
             ]
         },
         {
-            title: 'Music & Radio',
+            title: 'Música e Rádio',
             body: [
-                'Settings → Music offers curated online Radio (Radio Record genres, SomaFM channels, or ' +
-                    'your own custom stream URLs) with no server needed, or a Navidrome / Subsonic server ' +
-                    'for your own library (random play, or a chosen playlist).',
-                'Add a custom stream URL from Settings → Music → Radio → Your list → Add custom stream ' +
-                    'URL…; it must be a direct audio stream address (ending in the stream itself, not a web ' +
-                    'page, a YouTube link, or a playlist file).',
-                'The Home music controls (prev / play-pause / next) and the Quick pick radio shortcuts both ' +
-                    'use this same Music source, so a change in one shows up in the other.',
-                'A Quick pick can play one specific station or SomaFM channel, a Navidrome playlist, or ' +
-                    '“Your list · all streams”, which steps through every custom stream you have added with ' +
-                    'Next, skipping to the next mirror automatically if one fails to connect.'
+                'Configurações → Música oferece suas próprias URLs de stream personalizadas sem precisar de ' +
+                    'servidor, ou um servidor Navidrome / Subsonic para sua própria biblioteca (reprodução ' +
+                    'aleatória ou uma playlist escolhida).',
+                'Adicione uma URL de stream personalizada em Configurações → Música → Rádio → Sua lista → ' +
+                    'Adicionar URL de stream personalizada…; ela deve ser um endereço de stream de áudio ' +
+                    'direto (terminando no próprio stream, não em uma página web, um link do YouTube ou um ' +
+                    'arquivo de playlist).',
+                'Os controles de música da Home (anterior / tocar-pausar / próxima) e os atalhos de rádio ' +
+                    'de Escolhas rápidas usam a mesma fonte de Música, então uma mudança em um aparece no ' +
+                    'outro.',
+                'Uma escolha rápida pode tocar um stream personalizado específico, uma playlist do ' +
+                    'Navidrome ou “Sua lista · todas as streams”, que percorre cada stream personalizado ' +
+                    'que você adicionou com Próxima, pulando automaticamente para o próximo espelho se um ' +
+                    'falhar ao conectar.'
             ]
         },
         {
-            title: 'Screen saver',
+            title: 'Protetor de tela',
             body: [
-                'Settings → Screen saver sets the idle delay, how long each photo stays up, and whether ' +
-                    'the screen fades to black afterwards.',
-                'While it is showing, a quick tap on each key does a direct action: ◀▶ shows the next ' +
-                    'photo, ▲▼ changes the music track, OK pauses or resumes music, and Back exits.',
-                'Holding a key instead opens a small on-screen menu for that key: hold ▶ for Picture ' +
-                    'source (switch between Photo, Rotate, or any configured Live provider), hold ▲ for ' +
-                    'Music source (Radio, a Navidrome playlist, Random), and hold OK for the full menu — ' +
-                    'picture source, keep this picture (Live), rotate on/off (Photos), and music source ' +
-                    'together in one place.',
-                'Inside any of these menus, ▲▼ move between rows, ▶ or OK opens a row, ◀ or Back steps ' +
-                    'back one level (or closes the menu from the top level), and the menu itself closes on ' +
-                    'its own after a few seconds of no input.',
-                'If the screen has faded to black or the on-screen legend has faded out, the first key ' +
-                    'press just wakes it back up — press again for its usual action.'
+                'Configurações → Protetor de tela define o atraso de inatividade, quanto tempo cada foto ' +
+                    'permanece na tela e se a tela escurece até o preto depois.',
+                'Enquanto ele está ativo, um toque rápido em cada tecla faz uma ação direta: ◀▶ mostra a ' +
+                    'próxima foto, ▲▼ troca a faixa de música, OK pausa ou retoma a música e Voltar sai.',
+                'Segurar uma tecla, em vez disso, abre um pequeno menu na tela para essa tecla: segure ▶ ' +
+                    'para a Fonte da foto (alternar entre Foto, Girar ou qualquer fonte Ao vivo configurada), ' +
+                    'segure ▲ para a Fonte de música (Rádio, uma playlist do Navidrome, Aleatório) e segure OK ' +
+                    'para o menu completo — fonte da foto, manter esta foto (Ao vivo), girar ligado/desligado ' +
+                    '(Fotos) e fonte de música juntos em um só lugar.',
+                'Dentro de qualquer um desses menus, ▲▼ move entre as linhas, ▶ ou OK abre uma linha, ◀ ou ' +
+                    'Voltar volta um nível (ou fecha o menu pelo nível superior), e o próprio menu se fecha ' +
+                    'sozinho após alguns segundos sem interação.',
+                'Se a tela escureceu até o preto ou a legenda na tela desapareceu, o primeiro toque em uma ' +
+                    'tecla apenas a desperta — toque de novo para a ação usual.'
             ]
         },
         {
-            title: 'Appearance & Weather',
+            title: 'Aparência e Clima',
             body: [
-                'Settings → Appearance sets the clock style (12/24-hour, with or without the date), the ' +
-                    'font, tile size (Comfortable or Compact), and whether app names are shown under their ' +
-                    'icons.',
-                'Compact tiles fit more apps on screen at once and are also what makes room for a second ' +
-                    'Home row when that option is on.',
-                'Settings → Weather sets your place (auto-detect or search by name) and °C / °F; once set, ' +
-                    'it shows on Home and can also show on the screen saver.'
+                'Configurações → Aparência define o estilo do relógio (12/24 horas, com ou sem a data), a ' +
+                    'fonte, o tamanho dos blocos (Confortável ou Compacto) e se os nomes dos apps aparecem ' +
+                    'sob os ícones.',
+                'Blocos Compactos cabem mais apps na tela de uma vez e também são o que abre espaço para ' +
+                    'uma segunda linha na Home quando essa opção está ligada.',
+                'Configurações → Clima define seu local (detecção automática ou busca por nome) e °C / °F; ' +
+                    'uma vez definido, ele aparece na Home e também pode aparecer no protetor de tela.'
             ]
         },
         {
-            title: 'System',
+            title: 'Sistema',
             body: [
-                'Settings → Appearance → System stats shows CPU load, memory pressure, and storage used, ' +
-                    'as a single plain text line in the top-right corner of Home — off by default, since ' +
-                    'most people don’t want it.',
-                'Tizen does not give a web app a CPU temperature or an exact RAM figure at all (only a ' +
-                    '0–100% load and a Normal / Warning / Critical memory status), so this sticks to what ' +
-                    'the TV can actually report instead of showing a made-up number.'
+                'Configurações → Aparência → Estatísticas do sistema mostra a carga da CPU, a pressão de ' +
+                    'memória e o armazenamento usado, como uma única linha de texto simples no canto ' +
+                    'superior direito da Home — desligado por padrão, já que a maioria das pessoas não quer.',
+                'O Tizen não fornece a um app web a temperatura da CPU nem um valor exato de RAM (apenas ' +
+                    'uma carga de 0–100% e um status de memória Normal / Aviso / Crítico), então isto se ' +
+                    'limita ao que a TV realmente consegue informar, em vez de mostrar um número inventado.'
             ]
         }
     ];
@@ -171,7 +180,7 @@
 
     function register() {
         SettingsCore.registerList('help', topicEntries, function () {
-            return [['OK / \u25b6', 'Open'], ['\u25c0', 'Back']];
+            return [['OK / \u25b6', 'Abrir'], ['\u25c0', 'Voltar']];
         });
 
         UI.register('help-detail', {
@@ -195,7 +204,7 @@
                 }
                 return false;
             },
-            hints: function () { return [['\u25b2\u25bc', 'Scroll'], ['\u25c0', 'Help']]; }
+            hints: function () { return [['\u25b2\u25bc', 'Rolar'], ['\u25c0', 'Ajuda']]; }
         });
     }
 

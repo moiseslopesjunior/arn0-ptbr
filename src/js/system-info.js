@@ -93,7 +93,7 @@
         gbPair: gbPair,
         snapshot: snapshot,
         actions: function () {
-            return [{ label: 'System info probe: CPU / Memory / Storage', run: probe }];
+            return [{ label: 'Verificação de informações do sistema: CPU / Memória / Armazenamento', run: probe }];
         }
     };
 })();

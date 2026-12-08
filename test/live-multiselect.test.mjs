@@ -6,12 +6,7 @@ function wall(ctx) {
     return ctx.Prefs.get().wallpaper;
 }
 
-function keys(list) {
-    // Arrays from the vm realm are not deepStrictEqual-compatible with host arrays.
-    return Array.prototype.slice.call(list).join(',');
-}
-
-test('legacy single Bing + all mixEnabled migrates to Bing only', function () {
+test('legacy single Bing + all mixEnabled migrates to Immich (only remaining source)', function () {
     var ctx = createLauncherSandbox({
         prefs: {
             wallpaper: {
@@ -27,20 +22,16 @@ test('legacy single Bing + all mixEnabled migrates to Bing only', function () {
         }
     });
     assert.equal(wall(ctx).liveMultiSelect, true);
-    assert.equal(ctx.LiveWallpaper.provider(), 'bing');
-    assert.equal(keys(ctx.LiveWallpaper.enabledSourceKeys()), 'bing');
+    assert.equal(ctx.LiveWallpaper.provider(), 'immich');
     assert.equal(ctx.LiveWallpaper.mixModeOn(), false);
 });
 
-test('Mix On keeps roster; toggling a second source stays Mix', function () {
+test('Mix provider is no longer a valid choice — provider falls back to Immich', function () {
     var ctx = createLauncherSandbox({
         prefs: {
             wallpaper: {
                 mode: 'live',
                 liveProvider: 'mix',
-                mixEnabled: {
-                    bing: true, nasa: false, wikimedia: false, unsplash: false, immich: false
-                },
                 liveMultiSelect: true,
                 livePool: 'small',
                 interval: '15m',
@@ -48,22 +39,19 @@ test('Mix On keeps roster; toggling a second source stays Mix', function () {
             }
         }
     });
-    assert.equal(ctx.LiveWallpaper.mixModeOn(), true);
-    assert.equal(ctx.LiveWallpaper.setMixSource('nasa', true), true);
-    assert.equal(ctx.LiveWallpaper.provider(), 'mix');
-    assert.equal(keys(ctx.LiveWallpaper.enabledSourceKeys().slice().sort()), 'bing,nasa');
-    assert.equal(keys(ctx.LiveWallpaper.mixSources()), 'Bing,NASA APOD');
+    assert.equal(ctx.LiveWallpaper.mixModeOn(), false);
+    assert.equal(ctx.LiveWallpaper.provider(), 'immich');
+    // setMixMode is a no-op now (Mix removed).
+    assert.equal(ctx.LiveWallpaper.setMixMode(true), false);
+    assert.equal(ctx.LiveWallpaper.provider(), 'immich');
 });
 
-test('Mix Off radio picks one source without clearing Mix roster', function () {
+test('switching provider from Immich to Photos and back keeps a valid provider', function () {
     var ctx = createLauncherSandbox({
         prefs: {
             wallpaper: {
                 mode: 'live',
-                liveProvider: 'mix',
-                mixEnabled: {
-                    bing: true, nasa: true, wikimedia: false, unsplash: false, immich: false
-                },
+                liveProvider: 'immich',
                 liveMultiSelect: true,
                 livePool: 'small',
                 interval: '15m',
@@ -71,53 +59,36 @@ test('Mix Off radio picks one source without clearing Mix roster', function () {
             }
         }
     });
-    assert.equal(ctx.LiveWallpaper.setMixMode(false), false);
-    assert.equal(ctx.LiveWallpaper.provider(), 'bing');
-    assert.equal(ctx.LiveWallpaper.setSoloProvider('nasa'), 'nasa');
-    assert.equal(ctx.LiveWallpaper.provider(), 'nasa');
-    // Roster still has both for when Mix turns back on.
-    assert.equal(keys(ctx.LiveWallpaper.enabledSourceKeys().slice().sort()), 'bing,nasa');
+    assert.equal(ctx.LiveWallpaper.setSoloProvider('photos'), 'photos');
+    assert.equal(ctx.LiveWallpaper.provider(), 'photos');
+    assert.equal(ctx.LiveWallpaper.setSoloProvider('immich'), 'immich');
+    assert.equal(ctx.LiveWallpaper.provider(), 'immich');
+    // Unknown provider is refused.
+    assert.equal(ctx.LiveWallpaper.setSoloProvider('nasa'), 'immich');
 });
 
-test('refuses to disable the last Mix source', function () {
-    var ctx = createLauncherSandbox({
-        prefs: {
-            wallpaper: {
-                mode: 'live',
-                liveProvider: 'mix',
-                mixEnabled: {
-                    bing: false, nasa: true, wikimedia: false, unsplash: false, immich: false
-                },
-                liveMultiSelect: true,
-                livePool: 'small',
-                interval: '15m',
-                random: true
-            }
-        }
-    });
-    assert.equal(ctx.LiveWallpaper.setMixSource('nasa', false), true); // still on
-    assert.equal(ctx.LiveWallpaper.mixSourceOn('nasa'), true);
-    assert.equal(keys(ctx.LiveWallpaper.enabledSourceKeys()), 'nasa');
-});
-
-test('PROVIDERS still includes mix for runtime; UI filters it', function () {
+test('removed providers are not listed in PROVIDERS or switchable', function () {
     var ctx = createLauncherSandbox();
     var list = Array.prototype.slice.call(ctx.LiveWallpaper.PROVIDERS);
     var keyList = list.map(function (p) { return p.key; }).join(',');
-    assert.ok(keyList.indexOf('mix') >= 0);
-    assert.ok(keyList.indexOf('bing') >= 0);
-    assert.ok(keyList.indexOf('wallhaven') >= 0);
+    assert.ok(keyList.indexOf('immich') >= 0);
+    assert.ok(keyList.indexOf('photos') >= 0);
+    assert.ok(keyList.indexOf('bing') < 0);
+    assert.ok(keyList.indexOf('nasa') < 0);
+    assert.ok(keyList.indexOf('wikimedia') < 0);
+    assert.ok(keyList.indexOf('wallhaven') < 0);
+    assert.ok(keyList.indexOf('unsplash') < 0);
+    assert.ok(keyList.indexOf('mix') < 0);
+    var sw = Array.prototype.slice.call(ctx.LiveWallpaper.switchableProviders());
+    assert.ok(sw.indexOf('mix') < 0);
 });
 
-test('SS selectLiveProvider changes focus only; Settings Mix roster stays', function () {
+test('SS selectLiveProvider changes focus; unknown sources are refused', function () {
     var ctx = createLauncherSandbox({
         prefs: {
             wallpaper: {
                 mode: 'live',
-                liveProvider: 'mix',
-                mixEnabled: {
-                    bing: true, nasa: true, wikimedia: false, unsplash: false, immich: false
-                },
+                liveProvider: 'immich',
                 liveMultiSelect: true,
                 livePool: 'small',
                 interval: '15m',
@@ -125,26 +96,23 @@ test('SS selectLiveProvider changes focus only; Settings Mix roster stays', func
             }
         }
     });
-    var list = Array.prototype.slice.call(ctx.LiveWallpaper.switchableProviders());
-    assert.equal(list.join(','), 'bing,nasa,wikimedia,wallhaven,mix');
-    assert.equal(ctx.LiveWallpaper.selectLiveProvider('nasa'), 'nasa');
-    assert.equal(ctx.LiveWallpaper.provider(), 'nasa');
-    assert.equal(keys(ctx.LiveWallpaper.enabledSourceKeys().slice().sort()), 'bing,nasa');
-    assert.equal(ctx.LiveWallpaper.selectLiveProvider('mix'), 'mix');
-    assert.equal(ctx.LiveWallpaper.provider(), 'mix');
-    assert.equal(keys(ctx.LiveWallpaper.enabledSourceKeys().slice().sort()), 'bing,nasa');
-    assert.equal(keys(ctx.LiveWallpaper.readyMixKeys().slice().sort()), 'bing,nasa');
+    // Configure both remaining sources so they are switchable in the sandbox.
+    ctx.LiveState.immichLink = 'https://photos.example/share/KEY';
+    ctx.Wallpaper = { savedPool: function () {
+        return [{ key: 'photos:p1', file: 'https://example.test/p1-long-enough.jpg' }];
+    } };
+    assert.equal(ctx.LiveWallpaper.selectLiveProvider('photos'), 'photos');
+    assert.equal(ctx.LiveWallpaper.provider(), 'photos');
+    assert.equal(ctx.LiveWallpaper.selectLiveProvider('bing'), null);
+    assert.equal(ctx.LiveWallpaper.provider(), 'photos');
 });
 
-test('sync does not force Mix from chip count when Mix is Off', function () {
+test('sync keeps a valid provider and never resurrects Mix or removed sources', function () {
     var ctx = createLauncherSandbox({
         prefs: {
             wallpaper: {
                 mode: 'live',
-                liveProvider: 'bing',
-                mixEnabled: {
-                    bing: true, nasa: true, wikimedia: false, unsplash: false, immich: false
-                },
+                liveProvider: 'nasa',
                 liveMultiSelect: true,
                 livePool: 'small',
                 interval: '15m',
@@ -152,11 +120,11 @@ test('sync does not force Mix from chip count when Mix is Off', function () {
             }
         }
     });
-    assert.equal(wall(ctx).liveProvider, 'bing');
-    assert.equal(ctx.LiveWallpaper.mixModeOn(), false);
+    // Boot already coerced the removed provider to the default (Immich).
+    assert.equal(wall(ctx).liveProvider, 'immich');
+    assert.equal(ctx.LiveWallpaper.provider(), 'immich');
+    // A second sync sees a valid provider and changes nothing.
     assert.equal(ctx.LiveWallpaper.syncLiveProvider(), false);
-    assert.equal(wall(ctx).liveProvider, 'bing');
-    assert.equal(keys(ctx.LiveWallpaper.enabledSourceKeys().slice().sort()), 'bing,nasa');
 });
 
 test('selectLiveProvider keeps source queues and cursors (resume)', function () {
@@ -164,10 +132,7 @@ test('selectLiveProvider keeps source queues and cursors (resume)', function () 
         prefs: {
             wallpaper: {
                 mode: 'live',
-                liveProvider: 'bing',
-                mixEnabled: {
-                    bing: true, nasa: true, wikimedia: false, unsplash: false, immich: false
-                },
+                liveProvider: 'immich',
                 liveMultiSelect: true,
                 livePool: 'small',
                 interval: '15m',
@@ -176,39 +141,29 @@ test('selectLiveProvider keeps source queues and cursors (resume)', function () 
         }
     });
     var S = ctx.LiveState;
-    var bingQ = {
-        key: 'bing:warm',
-        title: 'Warm Bing',
-        file: 'https://example.test/bing-warm-long-enough.jpg',
-        source: 'bing'
+    var immichQ = {
+        key: 'immich:warm',
+        title: 'Warm Immich',
+        file: 'https://photos.example/api/assets/immich-warm-long-enough.jpg',
+        source: 'immich'
     };
-    var nasaQ = {
-        key: 'nasa:warm',
-        title: 'Warm NASA',
-        file: 'https://example.test/nasa-warm-long-enough.jpg',
-        source: 'nasa'
-    };
-    S.stream.queues.bing.buf = [bingQ];
-    S.stream.queues.nasa.buf = [nasaQ];
-    S.stream.bing = 3;
-    S.stream.nasa = 5;
-    S.stream.plan = [bingQ, nasaQ];
-    S.pickCatalog[bingQ.key] = bingQ;
-    S.pickCatalog[nasaQ.key] = nasaQ;
+    S.stream.queues.immich.buf = [immichQ];
+    S.stream.immichPage = 3;
+    S.stream.plan = [immichQ];
+    S.pickCatalog[immichQ.key] = immichQ;
+    ctx.LiveState.immichLink = 'https://photos.example/share/KEY';
+    ctx.Wallpaper = { savedPool: function () {
+        return [{ key: 'photos:p1', file: 'https://example.test/p1-long-enough.jpg' }];
+    } };
 
-    assert.equal(ctx.LiveWallpaper.selectLiveProvider('nasa'), 'nasa');
-    assert.equal(S.stream.queues.bing.buf.length, 1);
-    assert.equal(S.stream.queues.nasa.buf.length, 1);
-    assert.equal(S.stream.bing, 3);
-    assert.equal(S.stream.nasa, 5);
-    assert.ok(S.pickCatalog[bingQ.key]);
-    assert.ok(S.pickCatalog[nasaQ.key]);
-    // Solo focus keeps only that source’s planned rows.
-    assert.deepEqual(S.stream.plan.map(function (w) { return w.key; }), ['nasa:warm']);
+    assert.equal(ctx.LiveWallpaper.selectLiveProvider('photos'), 'photos');
+    assert.equal(S.stream.queues.immich.buf.length, 1);
+    assert.equal(S.stream.immichPage, 3);
+    assert.ok(S.pickCatalog[immichQ.key]);
+    // Solo focus keeps only that source’s planned rows (none planned for photos).
+    assert.deepEqual(Array.prototype.slice.call(S.stream.plan), []);
 
-    assert.equal(ctx.LiveWallpaper.selectLiveProvider('bing'), 'bing');
-    assert.equal(S.stream.queues.bing.buf.length, 1);
-    assert.equal(S.stream.bing, 3);
-    // Plan kept only the NASA row while focused there; Bing resumes from its warm queue.
-    assert.deepEqual(S.stream.plan, []);
+    assert.equal(ctx.LiveWallpaper.selectLiveProvider('immich'), 'immich');
+    assert.equal(S.stream.queues.immich.buf.length, 1);
+    assert.equal(S.stream.immichPage, 3);
 });

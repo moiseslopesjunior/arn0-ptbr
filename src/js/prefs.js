@@ -21,20 +21,16 @@
                 volume: 'normal'        // 'quiet' | 'normal' | 'loud' (Style Soft is timbre, not level)
             },
             wallpaper: {
-                // Fresh install: Live Bing + shuffle (no API key). Seeds from config.local override.
+                // Fresh install: Live Immich (needs a share link) — or Photos (saved wallpapers).
                 mode: wallSeed.mode || 'live',   // 'off' | 'photo' | 'rotate' | 'live'
                 rotateOn: false,                 // Photos: Off = hold current; On = timer / Left-Right advance
                 photo: wallSeed.photo || theme.wallpaper || 'forest',
-                liveProvider: wallSeed.liveProvider || 'bing',   // 'bing' | 'nasa' | 'wikimedia' | 'wallhaven' | 'unsplash' | 'immich' | 'mix'
+                liveProvider: wallSeed.liveProvider || 'immich',   // 'immich' | 'photos'
                 liveKey: '',            // current entry in the live pool (date key)
-                // Multi-select Live sources (missing key uses default). Wallhaven starts off.
+                // Multi-select Live sources (legacy Mix roster; only immich/photos remain).
                 mixEnabled: {
-                    bing: true,
-                    nasa: true,
-                    wikimedia: true,
-                    wallhaven: false,
-                    unsplash: true,
-                    immich: true
+                    immich: true,
+                    photos: true
                 },
                 liveMultiSelect: false, // set true after one-shot chip map migration
                 // Saved favorites (metadata in prefs; image bytes in IndexedDB — see Wallpaper).
@@ -72,18 +68,15 @@
                 timezone: null,         // IANA tz from place (Open-Meteo / geocode); clock follows when set
                 unit: 'celsius'         // 'celsius' | 'fahrenheit'
             },
-            // Ambient player: curated Radio and/or Subsonic (creds in Subsonic store).
+            // Ambient player: curated Radio (custom streams only — SomaFM/Radio Record were cut)
+            // and/or Subsonic (creds in Subsonic store).
             music: {
                 enabled: musicSeed.enabled != null ? !!musicSeed.enabled : false,
                 playing: false,
                 volume: musicSeed.volume || 'med',          // Music.VOLUMES key: low | med | high
                 source: musicSeed.source || 'random',       // 'radio' | 'random' | 'playlist'
-                radioId: musicSeed.radioId || 'rrdeep', // Music.STATIONS id, 'custom:<id>' (Your list) or 'somafm:<id>'
+                radioId: musicSeed.radioId || '',           // 'custom:<id>' (Your list) or a saved radio id
                 radioCustomUrl: musicSeed.radioCustomUrl || '',
-                // Last ice host that played (e.g. https://ice2.somafm.com/) — tried first next time.
-                radioGoodHost: musicSeed.radioGoodHost || '',
-                // Chosen SomaFM channel { id, title, genre, urls } and saved favourites (see settings-music-pickers).
-                somaSelected: null,
                 customList: [],    // Your list: [{ id, title, url }]
                 radioNav: 'all',   // Next steps through: 'all' channels | 'favourites'
                 favourites: [],
@@ -138,8 +131,7 @@
                 // mixEnabled is a map; fill any keys missing from older saves (keep def for new keys).
                 (function () {
                     var def = {
-                        bing: true, nasa: true, wikimedia: true,
-                        wallhaven: false, unsplash: true, immich: true
+                        immich: true, photos: true
                     };
                     var cur = prefs.wallpaper.mixEnabled;
                     if (!cur || typeof cur !== 'object') {
@@ -176,7 +168,7 @@
                 if (saved.quickRows === 2) prefs.quickRows = 2;
                 if (Array.isArray(saved.quickPicks)) {
                     prefs.quickPicks = saved.quickPicks.filter(function (item) {
-                        return item && ['app', 'radio', 'radio-list', 'soma', 'playlist', 'background', 'live-provider', 'console', 'screensaver', 'samsung-home'].indexOf(item.type) >= 0;
+                        return item && ['app', 'radio', 'radio-list', 'playlist', 'background', 'live-provider', 'console', 'screensaver', 'samsung-home'].indexOf(item.type) >= 0;
                     }).slice(0, 23);
                 }
             } else {
@@ -235,8 +227,6 @@
         }
         if (window.LiveWallpaper) {
             LiveWallpaper.clearCache();
-            if (LiveWallpaper.clearUnsplashKey) LiveWallpaper.clearUnsplashKey();
-            if (LiveWallpaper.clearWallhavenSettings) LiveWallpaper.clearWallhavenSettings();
             if (LiveWallpaper.clearImmichLink) LiveWallpaper.clearImmichLink();
         }
         if (window.Wallpaper && Wallpaper.clearPins) Wallpaper.clearPins();

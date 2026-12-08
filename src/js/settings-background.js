@@ -15,7 +15,6 @@
     var pinStorageLabel = SettingsBackgroundPins.pinStorageLabel;
     var confirmRemovePin = SettingsBackgroundPins.confirmRemovePin;
     var confirmHideBundled = SettingsBackgroundPins.confirmHideBundled;
-    var confirmDanger = SettingsBackgroundPins.confirmDanger;
     var confirmDiscardTemp = SettingsBackgroundPins.confirmDiscardTemp;
     var restoreBundledPhotos = SettingsBackgroundPins.restoreBundledPhotos;
     var usePhotoKey = SettingsBackgroundPins.usePhotoKey;
@@ -46,8 +45,8 @@
             liveStatus.classList.toggle('hidden', !browseLive || !!(window.LiveWallpaper && LiveWallpaper.needsSetup()));
             var pool = live ? Wallpaper.list() : [];
             var cur = live ? Wallpaper.find(p.liveKey) : null;
-            var src = window.LiveWallpaper ? LiveWallpaper.providerLabel() : 'Bing';
-            var fetching = (window.LiveWallpaper && LiveWallpaper.status()) || 'Fetching ' + src + '…';
+            var src = window.LiveWallpaper ? LiveWallpaper.providerLabel() : 'Immich';
+            var fetching = (window.LiveWallpaper && LiveWallpaper.status()) || 'Buscando ' + src + '…';
             $('bg-live-status').textContent = (cur || bgState.keepLivePicker) ? '' : fetching;
             $('bg-live-cap').textContent = liveCapText(p, pool, src);
         }
@@ -72,9 +71,8 @@
         var p = Prefs.get().wallpaper;
         var live = p.mode === 'live';
         var browseLive = live || bgState.keepLivePicker;
-        var prov = p.liveProvider || 'bing';
         renderLiveStatus(p, live, browseLive);
-        var showLiveThumbs = browseLive && prov !== 'mix' &&
+        var showLiveThumbs = browseLive &&
             !(window.LiveWallpaper && LiveWallpaper.needsSetup());
         if (!showLiveThumbs) return;
         var photos = $('bg-photos');
@@ -94,7 +92,7 @@
             moreBlock.classList.remove('hidden');
             if (!moreBlock.querySelector('.chip')) {
                 moreBlock.innerHTML = '';
-                moreBlock.appendChild(chip('Load more', false, { kind: 'pickMore' }));
+                moreBlock.appendChild(chip('Carregar mais', false, { kind: 'pickMore' }));
             }
         }
     }
@@ -108,7 +106,7 @@
 
         var modes = $('bg-mode');
         modes.innerHTML = '';
-        [['off', 'Off'], ['photo', 'Photo'], ['live', 'Live']].forEach(function (m) {
+        [['off', 'Desligado'], ['photo', 'Foto'], ['live', 'Ao vivo']].forEach(function (m) {
             modes.appendChild(chip(m[1], p.mode === m[0], { kind: 'mode', key: m[0] }));
         });
 
@@ -124,7 +122,7 @@
         var intervalPreset = BG_INTERVAL_PRESETS.indexOf(p.interval) >= 0;
         var customInterval = !intervalPreset && p.interval !== 'open';
         intervals.appendChild(chip(
-            customInterval ? ('Custom · ' + intervalOption.label) : 'Custom…',
+            customInterval ? ('Personalizado · ' + intervalOption.label) : 'Personalizado…',
             customInterval,
             { kind: 'customTiming', key: 'interval' }
         ));
@@ -145,7 +143,7 @@
             if (portraitChips) {
                 portraitChips.innerHTML = '';
                 var allowP = !!p.allowPortrait;
-                [[false, 'Skip'], [true, 'Allow']].forEach(function (o) {
+                [[false, 'Pular'], [true, 'Permitir']].forEach(function (o) {
                     portraitChips.appendChild(chip(o[1], allowP === o[0], { kind: 'allowPortrait', value: o[0] }));
                 });
             }
@@ -155,43 +153,22 @@
             LiveWallpaper.syncLiveProvider();
             p = Prefs.get().wallpaper;
         }
-        var prov = p.liveProvider || 'bing';
-        var mixOn = prov === 'mix';
-
-        var mixBlock = $('bg-live-mix-block');
-        if (mixBlock) {
-            mixBlock.classList.toggle('hidden', !browseLive);
-            var mixChips = $('bg-live-mix');
-            if (mixChips) {
-                mixChips.innerHTML = '';
-                [[false, 'One source'], [true, 'Mix']].forEach(function (o) {
-                    mixChips.appendChild(chip(o[1], mixOn === o[0], { kind: 'mixMode', value: o[0] }));
-                });
-            }
-        }
+        var prov = p.liveProvider || 'immich';
 
         var liveProvBlock = $('bg-live-provider-block');
         if (liveProvBlock) {
             liveProvBlock.classList.toggle('hidden', !browseLive);
             var providers = $('bg-live-provider');
             providers.innerHTML = '';
-            (window.LiveWallpaper ? LiveWallpaper.PROVIDERS : [{ key: 'bing', label: 'Bing' }])
-                .filter(function (x) { return x.key !== 'mix'; })
+            (window.LiveWallpaper ? LiveWallpaper.PROVIDERS : [{ key: 'immich', label: 'Álbum Immich' }])
                 .forEach(function (x) {
-                    // Mix On: multi-select roster. Mix Off: single selected source.
-                    var on = mixOn
-                        ? (window.LiveWallpaper
-                            ? LiveWallpaper.mixSourceOn(x.key)
-                            : false)
-                        : prov === x.key;
+                    var on = prov === x.key;
                     providers.appendChild(chip(x.label, on, { kind: 'provider', key: x.key }));
                 });
             var provNote = $('bg-live-provider-note');
             if (provNote) {
                 provNote.classList.toggle('hidden', !browseLive);
-                provNote.textContent = mixOn
-                    ? 'At least one source must stay on.'
-                    : 'Which provider feeds Home and the screen saver.';
+                provNote.textContent = 'Qual origem alimenta o Início e o protetor de tela.';
             }
         }
 
@@ -202,83 +179,13 @@
             if (rotateChips) {
                 rotateChips.innerHTML = '';
                 var rotateOn = p.rotateOn === true;
-                [[true, 'On'], [false, 'Off']].forEach(function (o) {
+                [[true, 'Ligado'], [false, 'Desligado']].forEach(function (o) {
                     rotateChips.appendChild(chip(o[1], rotateOn === o[0], { kind: 'photosRotate', value: o[0] }));
                 });
             }
         }
 
-        var unsplashOn = mixOn
-            ? (window.LiveWallpaper ? LiveWallpaper.mixSourceOn('unsplash') : false)
-            : prov === 'unsplash';
-        var showUnsplash = browseLive && unsplashOn;
-        var unsplashBlock = $('bg-live-unsplash-block');
-        if (unsplashBlock) {
-            unsplashBlock.classList.toggle('hidden', !showUnsplash);
-            var keyChips = $('bg-live-unsplash-key');
-            keyChips.innerHTML = '';
-            keyChips.appendChild(chip(
-                window.LiveWallpaper ? LiveWallpaper.unsplashKeySummary() : 'Set Access Key',
-                window.LiveWallpaper && LiveWallpaper.unsplashConfigured(),
-                { kind: 'unsplashKey' }
-            ));
-            keyChips.appendChild(chip(
-                window.LiveWallpaper ? LiveWallpaper.unsplashCollectionSummary() : 'Popular photos',
-                !!(window.LiveWallpaper && LiveWallpaper.unsplashCollection()),
-                { kind: 'unsplashCollection' }
-            ));
-        }
-
-        var wallhavenOn = mixOn
-            ? (window.LiveWallpaper ? LiveWallpaper.mixSourceOn('wallhaven') : false)
-            : prov === 'wallhaven';
-        var showWallhaven = browseLive && wallhavenOn;
-        var wallhavenBlock = $('bg-live-wallhaven-block');
-        if (wallhavenBlock) {
-            wallhavenBlock.classList.toggle('hidden', !showWallhaven);
-            var topicGrid = $('bg-live-wallhaven-topic');
-            topicGrid.innerHTML = '';
-            function appendTopicRow(items) {
-                var row = el('div', 'chips');
-                items.forEach(function (item) { row.appendChild(item); });
-                if (items.length) topicGrid.appendChild(row);
-            }
-            var topics = (window.LiveWallpaper && LiveWallpaper.WALLHAVEN_TOPICS) || [
-                { key: 'any', label: 'Any topic' },
-                { key: 'nature', label: 'Nature' },
-                { key: 'space', label: 'Space' },
-                { key: 'cars', label: 'Cars' }
-            ];
-            var selectedTopics = window.LiveWallpaper ? LiveWallpaper.wallhavenTopics() : [];
-            var presetChips = topics.map(function (topic) {
-                var selected = topic.key === 'any'
-                    ? !selectedTopics.length
-                    : selectedTopics.indexOf(topic.key) >= 0;
-                return chip(topic.label, selected, { kind: 'wallhavenTopic', key: topic.key });
-            });
-            appendTopicRow(presetChips);
-            var customTopics = window.LiveWallpaper ? LiveWallpaper.wallhavenCustomTopics() : [];
-            var customChips = customTopics.map(function (query) {
-                var key = 'custom:' + query;
-                var label = query.length > 22 ? query.slice(0, 20) + '…' : query;
-                return chip('Custom · ' + label, selectedTopics.indexOf(key) >= 0, {
-                    kind: 'wallhavenTopic',
-                    key: key
-                });
-            });
-            for (var ti = 0; ti < customChips.length; ti += 4) {
-                appendTopicRow(customChips.slice(ti, ti + 4));
-            }
-            var topicActions = [chip('Add topic', false, { kind: 'wallhavenTopicAdd' })];
-            if (customTopics.length) {
-                topicActions.push(chip('Manage custom topics', false, { kind: 'wallhavenTopicsManage' }));
-            }
-            appendTopicRow(topicActions);
-        }
-
-        var immichOn = mixOn
-            ? (window.LiveWallpaper ? LiveWallpaper.mixSourceOn('immich') : false)
-            : prov === 'immich';
+        var immichOn = prov === 'immich';
         var showImmich = browseLive && immichOn;
         var immichBlock = $('bg-live-immich-block');
         if (immichBlock) {
@@ -286,7 +193,7 @@
             var immichChips = $('bg-live-immich');
             immichChips.innerHTML = '';
             immichChips.appendChild(chip(
-                window.LiveWallpaper ? LiveWallpaper.immichSummary() : 'Set share link',
+                window.LiveWallpaper ? LiveWallpaper.immichSummary() : 'Definir link de compartilhamento',
                 !!(window.LiveWallpaper && LiveWallpaper.immichConfigured()),
                 { kind: 'immichLink' }
             ));
@@ -299,7 +206,7 @@
             if (showShuffle) {
                 var shuffleChips = $('bg-shuffle');
                 shuffleChips.innerHTML = '';
-                [[false, 'Off'], [true, 'On']].forEach(function (o) {
+                [[false, 'Desligado'], [true, 'Ligado']].forEach(function (o) {
                     shuffleChips.appendChild(chip(o[1], !!p.random === o[0], { kind: 'random', value: o[0] }));
                 });
                 var shuffleNote = $('bg-shuffle-note');
@@ -315,8 +222,7 @@
         var photos = $('bg-photos');
         var photosBlock = $('bg-photos-block');
         var photosTitle = photosBlock && photosBlock.querySelector('h2');
-        // Mix rotates across sources — no static picker grid.
-        var showLiveThumbs = browseLive && prov !== 'mix' &&
+        var showLiveThumbs = browseLive &&
             !(window.LiveWallpaper && LiveWallpaper.needsSetup());
         var showPhotoThumbs = p.mode === 'photo' && !bgState.keepLivePicker;
         var gridMode = showLiveThumbs ? 'live' : (showPhotoThumbs ? 'photo' : '');
@@ -342,15 +248,15 @@
 
         if (showLiveThumbs) {
             if (photosTitle) {
-                photosTitle.textContent = prov === 'photos' ? 'Photos'
-                    : (pinSum ? 'Save (' + pinSum + ')' : 'Save (up to ' + pinMax + ')');
+                photosTitle.textContent = prov === 'photos' ? 'Fotos'
+                    : (pinSum ? 'Salvar (' + pinSum + ')' : 'Salvar (até ' + pinMax + ')');
             }
             if (storageEl) {
                 var liveNote = pinCount
-                    ? (pinSum + ' saved · OK for Use now / Save')
-                    : ('Up to ' + pinMax + ' · OK for Use now / Save');
+                    ? (pinSum + ' salvas · OK para Usar agora / Salvar')
+                    : ('Até ' + pinMax + ' · OK para Usar agora / Salvar');
                 if (bgState.keepLivePicker && p.mode === 'photo') {
-                    liveNote = 'Photo frozen on Home · ' + liveNote;
+                    liveNote = 'Foto congelada no Início · ' + liveNote;
                 }
                 storageEl.textContent = liveNote;
                 storageEl.classList.remove('hidden');
@@ -365,7 +271,7 @@
             if (!pool.length && !Object.keys(bgState.photosKeys).length) {
                 photosBlock.insertBefore(
                     el('p', 'setting-note muted bg-photos-empty',
-                        'Photos appear after the first fetch'),
+                        'Fotos aparecem após a primeira busca'),
                     photos
                 );
             } else {
@@ -381,14 +287,14 @@
                 // Always offer Load more while browsing Live (even before the first batch); not for Saved photos.
                 moreBlock.classList.toggle('hidden', prov === 'photos');
                 moreBlock.innerHTML = '';
-                if (prov !== 'photos') moreBlock.appendChild(chip('Load more', false, { kind: 'pickMore' }));
+                if (prov !== 'photos') moreBlock.appendChild(chip('Carregar mais', false, { kind: 'pickMore' }));
             }
         } else if (showPhotoThumbs) {
-            if (photosTitle) photosTitle.textContent = 'Photo';
+            if (photosTitle) photosTitle.textContent = 'Foto';
             if (storageEl) {
                 var hiddenN = Wallpaper.hiddenBundledCount ? Wallpaper.hiddenBundledCount() : 0;
-                var note = pinCount ? (pinSum + ' saved · OK selects') : 'OK selects · OK again for options';
-                if (hiddenN) note += ' · ' + hiddenN + ' hidden';
+                var note = pinCount ? (pinSum + ' salvas · OK seleciona') : 'OK seleciona · OK de novo para opções';
+                if (hiddenN) note += ' · ' + hiddenN + ' ocultas';
                 storageEl.textContent = note;
                 storageEl.classList.remove('hidden');
             }
@@ -434,23 +340,11 @@
         photosBlock.classList.toggle('hidden', !showLiveThumbs && !showPhotoThumbs);
     }
 
-    function refreshWallhavenSelection() {
-        var p = Prefs.get().wallpaper;
-        p.liveKey = '';
-        p.lastChange = Date.now();
-        bgState.gridMode = '';
-        bgState.photosKeys = {};
-        Prefs.save();
-        if (LiveWallpaper.switchProvider) LiveWallpaper.switchProvider();
-        else LiveWallpaper.clearCache();
-        busyLiveProviderChange().then(redrawBackground, redrawBackground);
-    }
-
     function activateBackground(item) {
         var p = Prefs.get().wallpaper;
         if (item.kind === 'customTiming' && item.key === 'interval') {
             var currentInterval = Wallpaper.interval(p.interval);
-            SettingsCore.customDuration('change interval', currentInterval.ms, {
+            SettingsCore.customDuration('alterar intervalo', currentInterval.ms, {
                 minMs: 30 * 1000,
                 maxMs: 24 * 60 * 60 * 1000,
                 fallbackMs: 15 * 60 * 1000,
@@ -475,80 +369,7 @@
                 Prefs.save();
                 Wallpaper.ensureLive();
                 redrawBackground();
-            }, { title: 'Immich shared album link', maxLength: 200, allowEmpty: true });
-            return;
-        }
-        if (item.kind === 'unsplashKey') {
-            SettingsCore.rename('', function (key) {
-                if (window.LiveWallpaper) {
-                    LiveWallpaper.setUnsplashKey(key);
-                    LiveWallpaper.clearCache();
-                }
-                p.liveKey = '';
-                Prefs.save();
-                Wallpaper.ensureLive();
-                redrawBackground();
-            }, { title: 'Unsplash Access Key', maxLength: 64, password: true });
-            return;
-        }
-        if (item.kind === 'unsplashCollection') {
-            SettingsCore.rename(window.LiveWallpaper ? LiveWallpaper.unsplashCollection() : '', function (id) {
-                if (window.LiveWallpaper) {
-                    LiveWallpaper.setUnsplashCollection(id);
-                    LiveWallpaper.clearCache();
-                }
-                p.liveKey = '';
-                Prefs.save();
-                Wallpaper.ensureLive();
-                redrawBackground();
-            }, { title: 'Unsplash collection ID', maxLength: 64, allowEmpty: true });
-            return;
-        }
-        if (item.kind === 'wallhavenTopic') {
-            if (!window.LiveWallpaper) return;
-            var selectedTopics = LiveWallpaper.wallhavenTopics();
-            if (item.key === 'any' && !selectedTopics.length) return;
-            var nextTopics;
-            if (item.key === 'any') {
-                nextTopics = [];
-            } else if (selectedTopics.indexOf(item.key) >= 0) {
-                nextTopics = selectedTopics.filter(function (key) { return key !== item.key; });
-            } else {
-                nextTopics = selectedTopics.concat([item.key]);
-            }
-            LiveWallpaper.setWallhavenTopics(nextTopics);
-            refreshWallhavenSelection();
-            return;
-        }
-        if (item.kind === 'wallhavenTopicAdd') {
-            if (!window.LiveWallpaper) return;
-            SettingsCore.rename('', function (query) {
-                if (LiveWallpaper.addWallhavenCustomTopic(query)) refreshWallhavenSelection();
-            }, { title: 'Add Wallhaven topic or tags', maxLength: 80 });
-            return;
-        }
-        if (item.kind === 'wallhavenTopicsManage') {
-            if (!window.LiveWallpaper) return;
-            var customTopics = LiveWallpaper.wallhavenCustomTopics();
-            if (!customTopics.length) {
-                UI.toast('No saved custom topics');
-                return;
-            }
-            var options = customTopics.map(function (query) {
-                var label = query.length > 32 ? query.slice(0, 29) + '…' : query;
-                return {
-                    label: 'Remove · ' + label,
-                    kind: 'danger',
-                    run: function () {
-                        confirmDanger('Remove this custom topic?', 'Remove', function () {
-                            LiveWallpaper.removeWallhavenCustomTopic(query);
-                            refreshWallhavenSelection();
-                        }, { detail: query });
-                    }
-                };
-            });
-            options.push({ label: 'Done', kind: 'action' });
-            UI.menu('Manage custom topics', options);
+            }, { title: 'Link do álbum compartilhado do Immich', maxLength: 200, allowEmpty: true });
             return;
         }
         if (item.kind === 'allowPortrait') {
@@ -578,70 +399,28 @@
             p.lastChange = Date.now();
         } else if (item.kind === 'random') {
             p.random = !!item.value;
-            // Rebuild plan; Shuffle On reshuffles Mix provider order.
+            // Rebuild plan; Shuffle On reshuffles provider order.
             if (p.mode === 'live' && window.LiveWallpaper && LiveWallpaper.rebuildPlan) {
                 LiveWallpaper.rebuildPlan();
             }
-        } else if (item.kind === 'mixMode') {
-            if (!window.LiveWallpaper || !LiveWallpaper.setMixMode) return;
-            var wantMix = !!item.value;
-            var prevMix = (p.liveProvider || '') === 'mix';
-            if (wantMix === prevMix) return;
-            LiveWallpaper.setMixMode(wantMix);
-            p = Prefs.get().wallpaper;
+        } else if (item.kind === 'provider') {
+            if (!window.LiveWallpaper) return;
+            var prevProv = p.liveProvider || 'immich';
+            var nextProv = prevProv;
+            if (prevProv === item.key) return;
+            if (LiveWallpaper.setSoloProvider) LiveWallpaper.setSoloProvider(item.key);
+            else {
+                p.liveProvider = item.key;
+                Prefs.save();
+            }
+            nextProv = item.key;
             p.liveKey = '';
             p.lastChange = Date.now();
             bgState.gridMode = '';
             bgState.photosKeys = {};
             Prefs.save();
             if (LiveWallpaper.switchProvider) LiveWallpaper.switchProvider();
-            if (LiveWallpaper.needsSetup && LiveWallpaper.needsSetup()) {
-                UI.toast(LiveWallpaper.status());
-            }
-            busyLiveProviderChange().then(function () {
-                redrawBackground();
-            }, function () {
-                redrawBackground();
-            });
-            return;
-        } else if (item.kind === 'provider') {
-            if (!window.LiveWallpaper) return;
-            if (item.key === 'mix') return;
-            var prevProv = p.liveProvider || 'bing';
-            var nextProv = prevProv;
-            var mixNow = prevProv === 'mix';
-
-            if (mixNow) {
-                // Mix On: multi-select roster chips.
-                if (!LiveWallpaper.setMixSource) return;
-                var wantOn = !LiveWallpaper.mixSourceOn(item.key);
-                var nowOn = LiveWallpaper.setMixSource(item.key, wantOn);
-                if (!wantOn && nowOn) {
-                    UI.toast('Keep at least one source on');
-                    redrawBackground();
-                    return;
-                }
-                nextProv = 'mix';
-                p.liveProvider = 'mix';
-                Prefs.save();
-                if (LiveWallpaper.rebuildPlan) LiveWallpaper.rebuildPlan();
-            } else {
-                // Mix Off: radio — one source to browse / play.
-                if (prevProv === item.key) return;
-                if (LiveWallpaper.setSoloProvider) LiveWallpaper.setSoloProvider(item.key);
-                else {
-                    p.liveProvider = item.key;
-                    Prefs.save();
-                }
-                nextProv = item.key;
-                p.liveKey = '';
-                p.lastChange = Date.now();
-                bgState.gridMode = '';
-                bgState.photosKeys = {};
-                Prefs.save();
-                if (LiveWallpaper.switchProvider) LiveWallpaper.switchProvider();
-                else if (LiveWallpaper.clearCache) LiveWallpaper.clearCache();
-            }
+            else if (LiveWallpaper.clearCache) LiveWallpaper.clearCache();
 
             if (LiveWallpaper.needsSetup && LiveWallpaper.needsSetup()) {
                 UI.toast(LiveWallpaper.status());
@@ -650,7 +429,7 @@
             }
             // Fetch can take a couple of seconds — keep the busy ring up to 5 s, then show grid.
             if ((p.mode === 'live' || bgState.keepLivePicker) &&
-                    (nextProv !== prevProv || nextProv === 'mix')) {
+                    nextProv !== prevProv) {
                 busyLiveProviderChange().then(function () {
                     redrawBackground();
                 }, function () {
@@ -664,9 +443,9 @@
             if (!window.LiveWallpaper || !LiveWallpaper.loadMorePicks) return;
             UI.busy(LiveWallpaper.loadMorePicks()).then(function (n) {
                 redrawBackground();
-                if (!n) UI.toast('No more photos');
+                if (!n) UI.toast('Sem mais fotos');
             }, function () {
-                UI.toast('Could not load more');
+                UI.toast('Não foi possível carregar mais');
             });
             return;
         } else if (item.kind === 'readonly') {
@@ -682,22 +461,22 @@
                 return;
             }
             var tempEntry = item.entry || (Wallpaper.tempPhotoEntry && Wallpaper.tempPhotoEntry());
-            var tempTitle = (tempEntry && tempEntry.title) || 'Temporary photo';
+            var tempTitle = (tempEntry && tempEntry.title) || 'Foto temporária';
             function openTempMenu() {
                 UI.menu(tempTitle, [
                     {
-                        label: 'Save permanently',
+                        label: 'Salvar permanentemente',
                         kind: 'action',
                         run: function () { saveLivePermanent(tempEntry); }
                     },
                     {
-                        label: 'Discard',
+                        label: 'Descartar',
                         kind: 'danger',
                         run: function () {
                             confirmDiscardTemp(tempEntry, { onBack: openTempMenu });
                         }
                     },
-                    { label: 'Cancel', kind: 'action' }
+                    { label: 'Cancelar', kind: 'action' }
                 ]);
             }
             openTempMenu();
@@ -726,7 +505,6 @@
         if (p.mode === 'live') Wallpaper.ensureLive();
         redrawBackground();
         if (item.kind === 'mode' && item.key === 'live' &&
-                Prefs.get().wallpaper.liveProvider !== 'mix' &&
                 !(window.LiveWallpaper && LiveWallpaper.needsSetup())) {
             warmBgPicker();
         }

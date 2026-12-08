@@ -95,11 +95,6 @@ export function createLauncherSandbox(opts) {
     load('src/js/live-parsers.js');
     load('src/js/live-state.js');
     load('src/js/live-events.js');
-    load('src/js/live-source-bing.js');
-    load('src/js/live-source-nasa.js');
-    load('src/js/live-source-wiki.js');
-    load('src/js/live-source-unsplash.js');
-    load('src/js/live-source-wallhaven.js');
     load('src/js/live-source-immich.js');
     load('src/js/live-cache.js');
     load('src/js/live-picker.js');

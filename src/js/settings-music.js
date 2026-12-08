@@ -59,21 +59,21 @@
 
     function navidromeBlock(p, c) {
         var server = el('div', 'setting-block');
-        server.appendChild(el('h2', '', 'Navidrome server'));
+        server.appendChild(el('h2', '', 'Servidor Navidrome'));
         var serverChips = el('div', 'chips wrap');
-        serverChips.appendChild(chip('Server', !!c.baseUrl, { kind: 'server' }));
-        serverChips.appendChild(chip('Username', !!c.user, { kind: 'user' }));
-        serverChips.appendChild(chip('Password', !!c.password, { kind: 'password' }));
-        serverChips.appendChild(chip('Test connection', false, { kind: 'test' }));
+        serverChips.appendChild(chip('Servidor', !!c.baseUrl, { kind: 'server' }));
+        serverChips.appendChild(chip('Usuário', !!c.user, { kind: 'user' }));
+        serverChips.appendChild(chip('Senha', !!c.password, { kind: 'password' }));
+        serverChips.appendChild(chip('Testar conexão', false, { kind: 'test' }));
         server.appendChild(serverChips);
-        server.appendChild(note('Your Navidrome / Subsonic URL and login.'));
+        server.appendChild(note('Seu URL e login do Navidrome / Subsonic.'));
 
         // Own card — selected server chips used to sit on top of the Play heading in one block.
         var play = el('div', 'setting-block');
-        play.appendChild(el('h2', '', 'Play'));
+        play.appendChild(el('h2', '', 'Tocar'));
         var modeChips = el('div', 'chips wrap');
         var onPlaylist = p.source === 'playlist' && !!p.playlistId;
-        modeChips.appendChild(chip('Random', p.source === 'random', { kind: 'mode', value: 'random' }));
+        modeChips.appendChild(chip('Aleatório', p.source === 'random', { kind: 'mode', value: 'random' }));
         // Long Navidrome names used to blow out the chip row — keep a short label.
         var plLabel = 'Playlist…';
         if (onPlaylist) {
@@ -83,10 +83,10 @@
         modeChips.appendChild(chip(plLabel, onPlaylist, { kind: 'mode', value: 'playlist' }));
         var plFavs = SettingsMusicPickers.favs().filter(function (f) { return f.type === 'playlist'; });
         if (plFavs.length) {
-            modeChips.appendChild(chip('Favourites (' + plFavs.length + ')', false, { kind: 'openPlFavs' }));
+            modeChips.appendChild(chip('Favoritas (' + plFavs.length + ')', false, { kind: 'openPlFavs' }));
         }
         play.appendChild(modeChips);
-        play.appendChild(note('Random picks library tracks. Playlist stays on one list.'));
+        play.appendChild(note('Aleatório escolhe faixas da biblioteca. A playlist permanece em uma lista.'));
 
         var root = el('div', '');
         root.appendChild(server);
@@ -95,23 +95,23 @@
         // Playlist order options — shown whenever a playlist is the active source.
         if (onPlaylist) {
             var shuffle = el('div', 'setting-block');
-            shuffle.appendChild(el('h2', '', 'Shuffle playlist'));
+            shuffle.appendChild(el('h2', '', 'Embaralhar playlist'));
             var shuffleChips = el('div', 'chips');
             var shuffleOn = p.playlistShuffle !== false;
-            shuffleChips.appendChild(chip('On', shuffleOn, { kind: 'playlistShuffle', value: true }));
-            shuffleChips.appendChild(chip('Off', !shuffleOn, { kind: 'playlistShuffle', value: false }));
+            shuffleChips.appendChild(chip('Ligado', shuffleOn, { kind: 'playlistShuffle', value: true }));
+            shuffleChips.appendChild(chip('Desligado', !shuffleOn, { kind: 'playlistShuffle', value: false }));
             shuffle.appendChild(shuffleChips);
-            shuffle.appendChild(note('On plays the playlist in random order.'));
+            shuffle.appendChild(note('Ligado toca a playlist em ordem aleatória.'));
             root.appendChild(shuffle);
 
             var repeat = el('div', 'setting-block');
-            repeat.appendChild(el('h2', '', 'Repeat playlist'));
+            repeat.appendChild(el('h2', '', 'Repetir playlist'));
             var repeatChips = el('div', 'chips');
             var repeatOn = p.playlistRepeat !== false;
-            repeatChips.appendChild(chip('On', repeatOn, { kind: 'playlistRepeat', value: true }));
-            repeatChips.appendChild(chip('Off', !repeatOn, { kind: 'playlistRepeat', value: false }));
+            repeatChips.appendChild(chip('Ligado', repeatOn, { kind: 'playlistRepeat', value: true }));
+            repeatChips.appendChild(chip('Desligado', !repeatOn, { kind: 'playlistRepeat', value: false }));
             repeat.appendChild(repeatChips);
-            repeat.appendChild(note('On starts the list again when it ends.'));
+            repeat.appendChild(note('Ligado reinicia a lista quando ela termina.'));
             root.appendChild(repeat);
         }
 
@@ -120,51 +120,49 @@
 
     function radioBlock(p) {
         var wrap = el('div', 'setting-block');
-        wrap.appendChild(el('h2', '', 'Stations'));
+        wrap.appendChild(el('h2', '', 'Emissoras'));
         var listChips = el('div', 'chips wrap');
-        listChips.appendChild(chip('SomaFM', false, { kind: 'openSoma' }));
-        listChips.appendChild(chip('Radio Record', false, { kind: 'openRecord' }));
-        listChips.appendChild(chip('Your list', false, { kind: 'openList' }));
+        listChips.appendChild(chip('Sua lista', false, { kind: 'openList' }));
         var favCount = SettingsMusicPickers.favs().length;
-        if (favCount) listChips.appendChild(chip('Favourites (' + favCount + ')', false, { kind: 'openFavs' }));
+        if (favCount) listChips.appendChild(chip('Favoritas (' + favCount + ')', false, { kind: 'openFavs' }));
         wrap.appendChild(listChips);
-        wrap.appendChild(note('Open a list to pick a station. Favourites are shortcuts you saved.'));
+        wrap.appendChild(note('Abra uma lista para escolher um fluxo. Favoritas são atalhos que você salvou.'));
         return wrap;
     }
 
     // Shared for Radio and Navidrome — Favourites mixes stations and playlists.
     function appendNextGoesThrough(body, p) {
         var nextBlock = el('div', 'setting-block');
-        nextBlock.appendChild(el('h2', '', 'Next goes through'));
+        nextBlock.appendChild(el('h2', '', 'Próxima percorre'));
         var navChips = el('div', 'chips wrap');
         Music.radioNavOptions().forEach(function (o) {
             navChips.appendChild(chip(o.label, (p.radioNav || 'all') === o.nav, { kind: 'radioNav', value: o.nav }));
         });
         nextBlock.appendChild(navChips);
-        nextBlock.appendChild(note('Which list Next and Previous step through.'));
+        nextBlock.appendChild(note('Por qual lista Próxima e Anterior percorrem.'));
         body.appendChild(nextBlock);
     }
 
     function appendTransport(body, p) {
         var controlsBlock = el('div', 'setting-block');
-        controlsBlock.appendChild(el('h2', '', 'Controls'));
+        controlsBlock.appendChild(el('h2', '', 'Controles'));
         var controlChips = el('div', 'chips');
         var playing = Music.isPlaying();
-        controlChips.appendChild(iconChip(ICON.play, playing, { kind: 'play' }, 'Play'));
-        controlChips.appendChild(iconChip(ICON.pause, !playing && !!Music.current(), { kind: 'pause' }, 'Pause'));
-        controlChips.appendChild(iconChip(ICON.next, false, { kind: 'next' }, 'Next'));
+        controlChips.appendChild(iconChip(ICON.play, playing, { kind: 'play' }, 'Tocar'));
+        controlChips.appendChild(iconChip(ICON.pause, !playing && !!Music.current(), { kind: 'pause' }, 'Pausar'));
+        controlChips.appendChild(iconChip(ICON.next, false, { kind: 'next' }, 'Próxima'));
         controlsBlock.appendChild(controlChips);
-        controlsBlock.appendChild(note('Same transport as the Home music bar.'));
+        controlsBlock.appendChild(note('Mesmos controles da barra de música da Home.'));
         body.appendChild(controlsBlock);
 
         var volumeBlock = el('div', 'setting-block');
         volumeBlock.appendChild(el('h2', '', 'Volume'));
         var volumeChips = el('div', 'chips');
-        volumeChips.appendChild(iconChip(ICON.volLow, p.volume === 'low', { kind: 'volume', value: 'low' }, 'Low'));
-        volumeChips.appendChild(iconChip(ICON.volMed, p.volume === 'med', { kind: 'volume', value: 'med' }, 'Med'));
-        volumeChips.appendChild(iconChip(ICON.volHigh, p.volume === 'high', { kind: 'volume', value: 'high' }, 'High'));
+        volumeChips.appendChild(iconChip(ICON.volLow, p.volume === 'low', { kind: 'volume', value: 'low' }, 'Baixo'));
+        volumeChips.appendChild(iconChip(ICON.volMed, p.volume === 'med', { kind: 'volume', value: 'med' }, 'Médio'));
+        volumeChips.appendChild(iconChip(ICON.volHigh, p.volume === 'high', { kind: 'volume', value: 'high' }, 'Alto'));
         volumeBlock.appendChild(volumeChips);
-        volumeBlock.appendChild(note('Music loudness only — not TV or UI sounds.'));
+        volumeBlock.appendChild(note('Apenas o volume da música — não os sons da TV ou da interface.'));
         body.appendChild(volumeBlock);
     }
 
@@ -199,21 +197,21 @@
         lastLayoutSig = layoutSig(p, c);
 
         var onBlock = el('div', 'setting-block');
-        onBlock.appendChild(el('h2', '', 'Music'));
+        onBlock.appendChild(el('h2', '', 'Música'));
         var onChips = el('div', 'chips');
-        onChips.appendChild(chip('On', p.enabled, { kind: 'enabled', value: true }));
-        onChips.appendChild(chip('Off', !p.enabled, { kind: 'enabled', value: false }));
+        onChips.appendChild(chip('Ligado', p.enabled, { kind: 'enabled', value: true }));
+        onChips.appendChild(chip('Desligado', !p.enabled, { kind: 'enabled', value: false }));
         onBlock.appendChild(onChips);
-        onBlock.appendChild(note('Shows the music bar on Home and the screen saver.'));
+        onBlock.appendChild(note('Mostra a barra de música na Home e no protetor de tela.'));
         body.appendChild(onBlock);
 
         var srcBlock = el('div', 'setting-block');
-        srcBlock.appendChild(el('h2', '', 'Source'));
+        srcBlock.appendChild(el('h2', '', 'Origem'));
         var srcChips = el('div', 'chips');
         srcChips.appendChild(chip('Navidrome', panel === 'navidrome', { kind: 'source', value: 'navidrome' }));
-        srcChips.appendChild(chip('Radio', panel === 'radio', { kind: 'source', value: 'radio' }));
+        srcChips.appendChild(chip('Rádio', panel === 'radio', { kind: 'source', value: 'radio' }));
         srcBlock.appendChild(srcChips);
-        srcBlock.appendChild(note('Switch the panel below. Playback changes when you pick something to play.'));
+        srcBlock.appendChild(note('Alterne o painel abaixo. A reprodução muda quando você escolhe algo para tocar.'));
         body.appendChild(srcBlock);
 
         body.appendChild(panel === 'radio' ? radioBlock(p) : navidromeBlock(p, c));
@@ -241,12 +239,6 @@
             sourcePanel = item.value === 'radio' ? 'radio' : 'navidrome';
             render();
             return;
-        } else if (item.kind === 'openSoma') {
-            SettingsMusicPickers.pickSomaGenre();
-            return;
-        } else if (item.kind === 'openRecord') {
-            SettingsMusicPickers.pickRadioRecord();
-            return;
         } else if (item.kind === 'openList') {
             SettingsMusicPickers.pickYourList();
             return;
@@ -263,7 +255,7 @@
                 Music.pause();
                 Music.renderBar();
                 render();
-            }, { title: 'Server URL', maxLength: 120 });
+            }, { title: 'URL do servidor', maxLength: 120 });
             return;
         } else if (item.kind === 'user') {
             SettingsCore.rename(c.user || '', function (user) {
@@ -272,7 +264,7 @@
                 Music.pause();
                 Music.renderBar();
                 render();
-            }, { title: 'Username', maxLength: 64 });
+            }, { title: 'Usuário', maxLength: 64 });
             return;
         } else if (item.kind === 'password') {
             SettingsCore.rename('', function (password) {
@@ -281,24 +273,24 @@
                 Music.pause();
                 Music.renderBar();
                 render();
-            }, { title: 'Password', maxLength: 64, password: true });
+            }, { title: 'Senha', maxLength: 64, password: true });
             return;
         } else if (item.kind === 'test') {
             if (!Subsonic.configured()) {
-                UI.toast('Set server, user and password first');
+                UI.toast('Defina servidor, usuário e senha primeiro');
                 return;
             }
             UI.busy(Subsonic.ping()).then(function () {
-                UI.toast('Connected');
+                UI.toast('Conectado');
                 render();
             }).catch(function (e) {
-                UI.toast('Failed: ' + ((e && e.message) || 'error'));
+                UI.toast('Falhou: ' + ((e && e.message) || 'erro'));
                 render();
             });
             return;
         } else if (item.kind === 'mode') {
             if (!Subsonic.configured()) {
-                UI.toast('Set server, user and password first');
+                UI.toast('Defina servidor, usuário e senha primeiro');
                 return;
             }
             if (item.value === 'playlist') {
@@ -308,14 +300,14 @@
             Music.setSource('random');
         } else if (item.kind === 'playlistShuffle') {
             Music.setPlaylistShuffle(!!item.value);
-            UI.toast('Shuffle: ' + (item.value ? 'On' : 'Off'));
+            UI.toast('Embaralhar: ' + (item.value ? 'Ligado' : 'Desligado'));
         } else if (item.kind === 'playlistRepeat') {
             Music.setPlaylistRepeat(!!item.value);
-            UI.toast('Repeat: ' + (item.value ? 'On' : 'Off'));
+            UI.toast('Repetir: ' + (item.value ? 'Ligado' : 'Desligado'));
         } else if (item.kind === 'radioNav') {
             Music.setRadioNav(item.value);
             var picked = Music.radioNavOptions().filter(function (o) { return o.nav === item.value; })[0];
-            UI.toast('Next: ' + (picked ? picked.label : item.value));
+            UI.toast('Próxima: ' + (picked ? picked.label : item.value));
         } else if (item.kind === 'enabled') {
             Music.setEnabled(item.value);
             if (!item.value) Music.pause();

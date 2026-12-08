@@ -1,100 +1,129 @@
-# Arn0+
+# Arn0+ (fork Moisés)
 
-A quieter home screen for Samsung Tizen TVs: clock, your apps, your consoles — plus live photos,
-weather, curated radio, and optional Navidrome music.
+Launcher minimalista para Samsung Tizen TV, em **português do Brasil** — relógio, seus apps, suas
+entradas de console, fotos ao vivo e música do seu próprio servidor.
 
-Fork of [NelsonEU/arn0-tv](https://github.com/NelsonEU/arn0-tv). On the TV the label is **Arn0+**;
-the app id stays `Arn0Lnchr0.Launcher` so Home / Vetro setup matches upstream.
+Fork do [dx616b/arn0-tv](https://github.com/dx616b/arn0-tv) (que é fork de
+[NelsonEU/arn0-tv](https://github.com/NelsonEU/arn0-tv)). Na TV o nome continua **Arn0+**;
+o app id permanece `Arn0Lnchr0.Launcher` para o mapeamento do botão Home / Vetro continuar
+compatível com o upstream.
 
-![Home](docs/preview.png)
+> ⚠️ **Use por sua conta e risco.** Configurar isso como o botão Home da TV altera preferências
+> não documentadas pela Samsung. Veja [docs/setup-tv.md](docs/setup-tv.md).
 
-| Settings | Live backgrounds | Screen saver |
-| --- | --- | --- |
-| ![Settings](docs/preview-settings.png) | ![Live backgrounds](docs/preview-live.png) | ![Screen saver](docs/preview-screensaver.png) |
+---
 
-**Use at your own risk.** Making this the TV Home button changes undocumented settings. See
-[docs/setup-tv.md](docs/setup-tv.md).
+## O que mudou neste fork
 
-## Install on a TV
+Este fork foi feito **sob medida para Moisés** e difere do upstream nos seguintes pontos:
 
-### Apps2Samsung catalog (recommended)
+### 🌐 Interface 100% em português do Brasil
 
-1. Install [Apps2Samsung](https://apps2samsung.com/) on your phone or computer
+- Todas as strings visíveis da interface foram traduzidas para **pt-BR** (menus, configurações,
+  tela inicial, protetor de tela, ajuda, dicas do controle remoto, etc.).
+- A palavra **"Consoles"** aparece como **"Entradas"** em toda a interface — cada dispositivo é
+  visto como uma entrada/comando da TV.
+- A **data** é exibida em português (locale `pt-BR`), com "Português" como primeira opção no
+  seletor de idioma das configurações.
+- Nomes de marcas e apps (YouTube, Netflix, Immich, Subsonic, PlayStation, Xbox, etc.) foram
+  preservados, pois são nomes próprios.
+
+### 🖼️ Fotos ao vivo: só Immich
+
+- Os providers **Bing, NASA APOD, Wikimedia, Wallhaven e Unsplash** foram **removidos**.
+- O **modo Mix** foi removido.
+- Ficou apenas o **Immich** (seu álbum compartilhado), além do pool de **Photos** (fotos locais).
+
+### 🎵 Música: só Subsonic
+
+- **SomaFM** e **Radio Record** foram **removidos**.
+- Ficou **apenas o Subsonic** (seu servidor), mantendo as **streams personalizadas ("Your list")**
+  e as **favoritas / playlists** vindas do Subsonic.
+
+### ♻️ Limpeza
+
+- Pacote de build menor: arquivos de fontes/providers removidos também saem do `.wgt`.
+
+---
+
+## Instalação na TV
+
+O pacote gerado é o `Arn0Plus.wgt`. Formas de instalar:
+
+### Apps2Samsung (recomendado)
+
+1. Instale o [Apps2Samsung](https://apps2samsung.com/) no celular ou PC
    ([GitHub](https://github.com/Apps2Samsung/Apps2Samsung))
-2. Put the TV in **Developer Mode** and connect on the same network
-3. In Apps2Samsung, open the catalog and install **Arn0+**
-   (also listed in the [community packages](https://github.com/Apps2Samsung/tizen-community-packages) bundle)
+2. Coloque a TV em **Modo Desenvolvedor** e conecte na mesma rede
+3. Em Apps2Samsung → **Custom WGT**, selecione o `Arn0Plus.wgt` (ele **assina** na instalação)
 
-Open **Arn0+** from the Samsung app list. No manual `.wgt` download needed for normal installs.
+### Manual (atualização / offline)
 
-Optional: use [Vetro](https://github.com/andrearicci93/vetro) so the Home button opens this launcher.
-Full Home / recovery notes: [docs/setup-tv.md](docs/setup-tv.md).
+1. Baixe o `.wgt` deste repositório (release / artefato de build)
+2. Apps2Samsung → **Custom WGT** (assina na instalação)
 
-### Manual `.wgt` (updates / offline)
+Opcional: use o [Vetro](https://github.com/andrearicci93/vetro) para o botão Home abrir este
+launcher. Notas completas de Home / recuperação: [docs/setup-tv.md](docs/setup-tv.md).
 
-1. Download the latest **[release `.wgt`](https://github.com/dx616b/arn0-tv/releases/latest)**
-2. Apps2Samsung → **Custom WGT** (signs on install)
+---
 
-## Features
+## Recursos
 
-- **Home** — clock, apps, and a lower shelf for HDMI consoles or customizable Quick picks; normal remote
-- **Live backgrounds** — Bing, NASA APOD, Wikimedia, Wallhaven (SFW), Unsplash, Immich shared album, or **Mix**
-  (Mix Mode Off = one source; On = multi-select roster)
-- **Photo shelf** — pin Live stills, temporary “Use now”, hide bundled wallpapers
-- **Weather** — current + week (Open-Meteo); auto-detect or search a city
-- **Music** — curated online **Radio** (no server), or Navidrome / Subsonic (random / playlist)
-- **Screen saver** — pan / portrait zoom, captions, weather, music; remote legend for source / photo / track
+- **Início** — relógio, apps e uma fileira inferior para entradas HDMI (consoles) ou Quick picks;
+  controle por controle remoto normal
+- **Fotos ao vivo** — apenas **Immich** (álbum compartilhado) + pool local
+- **Prateleira de fotos** — fixar fotos ao vivo, "usar agora", ocultar papéis de parede inclusos
+- **Clima** — atual + semana (Open-Meteo); detectar automaticamente ou buscar cidade
+- **Música** — **somente Subsonic / Navidrome** (navegar servidor, aleatório / playlist)
+  + streams personalizadas
+- **Protetor de tela** — zoom panorâmico / retrato, legendas, clima, música
 
-## Configure on the TV
+## Configurar na TV
 
-Almost everything is in **Settings** (gear on Home):
+Quase tudo está em **Configurações** (engrenagem no Início):
 
-| Area | What to set |
+| Área | O que configurar |
 | --- | --- |
-| **Atmosphere → Background** | Off / Photo / Rotate / Live; Mix Mode; sources; Wallhaven category; Unsplash key; Immich share link |
-| **Weather** | Place (auto / search) and °C / °F |
-| **Music** | Radio station or Subsonic server; play / next / volume |
-| **Screen saver** | Delay, photo interval, go-dark |
-| **Home** | Choose Consoles, Quick picks, or hide the lower shelf |
-| **Appearance** | Clock, date, font, app name labels |
-| **Appearance → System stats** | Live CPU load, memory pressure, and storage used, as a single plain text line in the top-right corner of Home (off by default) |
+| **Atmosfera → Plano de fundo** | Off / Foto / Rodar / Ao vivo; fonte (Immich); link do álbum Immich |
+| **Clima** | Local (auto / busca) e °C / °F |
+| **Música** | Servidor Subsonic; tocar / próxima / volume |
+| **Protetor de tela** | Atraso, intervalo de fotos, escurecer |
+| **Início** | Escolher Entradas, Quick picks ou ocultar a fileira inferior |
+| **Aparência** | Relógio, data, fonte, rótulos de apps |
+| **Aparência → Estatísticas do sistema** | CPU, memória e armazenamento em uso (linha simples no canto superior direito, off por padrão) |
 
-When **Quick picks** is selected, use **Add shortcut** to pin an app, a configured console (HDMI input), built-in or custom radio stream, your whole custom stream list (Next steps through it), SomaFM station, Navidrome playlist, local-photo action, live-photo provider, a direct shortcut to the screen saver, or a shortcut to Samsung Home. Shortcuts scroll horizontally, same as Apps and Consoles, with up to 23 saved. Hold **OK** on a shortcut to move it; while moving, press **▼** to remove it, or **▲** for its Options menu if it's a console.
+Um guia curto está em **Configurações → Ajuda → Como o Arn0+ funciona**, cobrindo Início,
+Quick picks, Entradas, Fotos ao vivo, Música, Protetor de tela, Aparência e Clima.
 
-**Settings → Home → Consoles** manages every console the same way no matter which shelf is active: add one, tap OK on one for its full Options (HDMI port, logo, color, opens behaviour, rename, remove), or hold OK to reorder.
+Seed opcional de build: copie `src/js/config.local.example.js` → `src/js/config.local.js`.
+A maioria dos usuários pode ignorar isso e usar as Configurações na TV.
 
-A short in-app guide lives at **Settings → Help → How Arn0+ works**, covering Home, Quick picks,
-Consoles, Live backgrounds, Music & Radio, Screen saver, and Appearance & Weather.
+---
 
-Optional build-time seed: copy `src/js/config.local.example.js` → `src/js/config.local.js`
-(not committed). Most users can ignore this and use Settings on the TV.
+## Desenvolvimento
 
-## Develop
-
-Needs Node.js 20+.
+Requer Node.js 20+.
 
 ```sh
-git clone https://github.com/dx616b/arn0-tv.git
+git clone https://github.com/<seu-usuario>/arn0-tv.git
 cd arn0-tv
 npm run preview        # http://localhost:8080
-npm run build          # release .wgt (no local config / no devLogUrl)
-npm run build:local    # sideload .wgt with config.local.js + Lab → PC logs
-npm run devlog         # receive those logs on this machine (:8099)
-npm install            # once: dev tools (ESLint)
-npm run check          # lint + unit tests (same as CI)
+npm run build          # gera dist/Arn0Plus.wgt (release — sem config local / devLogUrl)
+npm run build:local    # sideload .wgt com config.local.js + Lab → logs no PC
+npm run devlog         # recebe esses logs nesta máquina (:8099)
+npm run check          # lint + testes unitários
 ```
 
-`build:local` sets `devLogUrl` to the Windows LAN IP when built from WSL. Run
-`npm run devlog` on **Windows** (firewall allow Node on :8099). Override with
-`DEV_LOG_HOST` if needed. Arrow keys + Enter; Esc = Back.
+Setas + Enter para navegar; Esc/Backspace = voltar; `R` `G` `Y` `B` são as teclas coloridas.
 
-Every push to `main` rebuilds a rolling prerelease; tag `v*` publishes a versioned `.wgt`.
+Todo push para `main` regenera um pré-release; tag `v*` publica um `.wgt` versionado.
 
-## Thanks
+## Agradecimentos
 
-- [NelsonEU](https://github.com/NelsonEU) — original Arn0 launcher
-- [PatrickSt1991](https://github.com/PatrickSt1991) / [Apps2Samsung](https://apps2samsung.com/) — install & catalog
-- [andrearicci93](https://github.com/andrearicci93) / [Vetro](https://github.com/andrearicci93/vetro) — Home remapping
-- [SomaFM](https://somafm.com/) — listener radio streams (credited in-app)
+- [NelsonEU](https://github.com/NelsonEU) — launcher original Arn0
+- [dx616b](https://github.com/dx616b) — fork base Arn0+
+- [PatrickSt1991](https://github.com/PatrickSt1991) / [Apps2Samsung](https://apps2samsung.com/) — instalação e catálogo
+- [Immich](https://immich.app/) — fotos ao vivo
+- [Navidrome](https://www.navidrome.org/) / Subsonic — música do próprio servidor
 
-MIT — see [LICENSE](LICENSE). Not affiliated with Samsung, Immich, Navidrome, SomaFM, Apps2Samsung, or Vetro.
+MIT — veja [LICENSE](LICENSE). Não afiliado a Samsung, Immich, Navidrome, Apps2Samsung ou Vetro.

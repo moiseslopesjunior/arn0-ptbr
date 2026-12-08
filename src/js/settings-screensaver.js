@@ -11,14 +11,14 @@
     var note = SettingsCore.note;
 
     var SS_NOTES = {
-        enabled: 'Starts when Home is idle with no remote input.',
-        delay: 'How long to wait on Home before the screen saver opens.',
-        photoEvery: 'Only while Background is Live or rotating photos.',
-        dark: 'Fades to black to rest the panel. Clock stays until then.',
-        chromeHide: 'Hides caption, music and hints. Clock stays; a key brings text back.',
-        pan: 'Slow move across the photo so stills do not burn in.',
-        panSpeed: 'How fast each drift pass runs.',
-        blur: 'Soft side fill for tall photos. Off shows plain bars instead.'
+        enabled: 'Inicia quando a Home fica ociosa sem comando do controle remoto.',
+        delay: 'Quanto tempo esperar na Home antes de abrir o protetor de tela.',
+        photoEvery: 'Somente enquanto o Plano de fundo estiver em Ao vivo ou girando fotos.',
+        dark: 'Apaga para o preto para descansar o painel. O relógio permanece até lá.',
+        chromeHide: 'Oculta legenda, música e dicas. O relógio permanece; uma tecla traz o texto de volta.',
+        pan: 'Movimento lento pela foto para as imagens fixas não marcarem a tela.',
+        panSpeed: 'Quão rápido cada passada de movimento acontece.',
+        blur: 'Preenchimento lateral suave para fotos altas. Desligado mostra barras simples em vez disso.'
     };
 
     var TIMINGS = {
@@ -57,19 +57,19 @@
     function screensaverBlocks() {
         var mode = Prefs.get().wallpaper.mode;
         var blocks = [
-            { title: 'Enabled', key: 'enabled', options: [[true, 'On'], [false, 'Off']] },
-            timingBlock('Start after', 'delay')
+            { title: 'Ativado', key: 'enabled', options: [[true, 'Ligado'], [false, 'Desligado']] },
+            timingBlock('Iniciar após', 'delay')
         ];
         if (mode === 'rotate' || mode === 'live') {
-            blocks.push(timingBlock('Change photo every', 'photoEvery'));
+            blocks.push(timingBlock('Trocar a foto a cada', 'photoEvery'));
         }
-        blocks.push(timingBlock('Go dark after', 'dark'));
-        blocks.push(timingBlock('Hide text after', 'chromeHide'));
-        blocks.push({ title: 'Drift', key: 'pan', options: [[true, 'On'], [false, 'Off']] });
+        blocks.push(timingBlock('Escurecer após', 'dark'));
+        blocks.push(timingBlock('Ocultar o texto após', 'chromeHide'));
+        blocks.push({ title: 'Movimento', key: 'pan', options: [[true, 'Ligado'], [false, 'Desligado']] });
         if (Prefs.get().screensaver.pan !== false) {
-            blocks.push({ title: 'Drift speed', key: 'panSpeed', options: optionPairs(Screensaver.PAN_SPEEDS) });
+            blocks.push({ title: 'Velocidade do movimento', key: 'panSpeed', options: optionPairs(Screensaver.PAN_SPEEDS) });
         }
-        blocks.push({ title: 'Blur fill', key: 'blur', options: [[true, 'On'], [false, 'Off']] });
+        blocks.push({ title: 'Desfoque lateral', key: 'blur', options: [[true, 'Ligado'], [false, 'Desligado']] });
         return blocks;
     }
 
@@ -90,7 +90,7 @@
     function durationLabel(ms) {
         if (ms % (60 * 60 * 1000) === 0) {
             var hours = ms / (60 * 60 * 1000);
-            return hours + (hours === 1 ? ' hour' : ' hours');
+            return hours + (hours === 1 ? ' hora' : ' horas');
         }
         if (ms % (60 * 1000) === 0) return (ms / (60 * 1000)) + ' min';
         return Math.round(ms / 1000) + ' s';
@@ -118,7 +118,7 @@
                 var isPreset = b.options.some(function (o) { return p[b.key] === o[0]; });
                 var currentLabel = timeValueLabel(b.timing, p[b.key]);
                 chips.appendChild(chip(
-                    isPreset ? 'Custom…' : ('Custom · ' + (currentLabel || durationLabel(b.timing.fallbackMs))),
+                    isPreset ? 'Personalizado…' : ('Personalizado · ' + (currentLabel || durationLabel(b.timing.fallbackMs))),
                     !isPreset,
                     {
                         kind: 'customTiming',
@@ -137,11 +137,11 @@
         });
 
         var tryBlock = el('div', 'setting-block');
-        tryBlock.appendChild(el('h2', '', 'Try it'));
+        tryBlock.appendChild(el('h2', '', 'Experimentar'));
         var tryChips = el('div', 'chips');
-        tryChips.appendChild(chip('Show it now', false, { kind: 'preview' }));
+        tryChips.appendChild(chip('Mostrar agora', false, { kind: 'preview' }));
         tryBlock.appendChild(tryChips);
-        tryBlock.appendChild(note('Opens the screen saver immediately to check the look.'));
+        tryBlock.appendChild(note('Abre o protetor de tela imediatamente para conferir a aparência.'));
         body.appendChild(tryBlock);
     }
 

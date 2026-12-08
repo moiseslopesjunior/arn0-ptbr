@@ -28,7 +28,6 @@
         var maxMs = 5000;
         if (!window.LiveWallpaper) return Promise.resolve();
         if (LiveWallpaper.needsSetup && LiveWallpaper.needsSetup()) return Promise.resolve();
-        var prov = Prefs.get().wallpaper.liveProvider || 'bing';
         var boot = LiveWallpaper.ensureDaily().then(function () {
             var wall = Prefs.get().wallpaper;
             var l = LiveWallpaper.list();
@@ -38,7 +37,7 @@
             }
             if (window.Wallpaper && Wallpaper.apply) Wallpaper.apply();
         }, function () { /* keep waiting on warm/poll */ });
-        var warm = (prov !== 'mix' && LiveWallpaper.warmForPicker)
+        var warm = LiveWallpaper.warmForPicker
             ? LiveWallpaper.warmForPicker()
             : Promise.resolve();
         var hasPhotos = new Promise(function (resolve) {
@@ -46,7 +45,7 @@
             function tick() {
                 var n = LiveWallpaper.list().length;
                 var picks = LiveWallpaper.pickList ? LiveWallpaper.pickList().length : 0;
-                if (n > 0 || (prov !== 'mix' && picks > 0) || Date.now() - t0 >= maxMs) {
+                if (n > 0 || picks > 0 || Date.now() - t0 >= maxMs) {
                     resolve();
                     return;
                 }
@@ -88,33 +87,23 @@
         ].join('|');
     }
 
-    // Status line under Live: current focus + Mix roster when relevant.
+    // Status line under Live: current focus.
     function liveCapText(p, pool, src) {
-        var cap = (pool.length ? pool.length + ' recent · ' : '') + src;
-        if ((p.liveProvider || '') === 'mix' && window.LiveWallpaper && LiveWallpaper.mixSources) {
-            var names = Array.prototype.slice.call(LiveWallpaper.mixSources());
-            if (names.length) {
-                cap += ' · ' + names.join(' → ');
-                if (p.random) cap += ' (shuffled)';
-            }
-        }
+        var cap = (pool.length ? pool.length + ' recentes · ' : '') + src;
         return cap;
     }
 
     function shuffleNoteFor(p) {
         if (p.mode === 'rotate') {
-            return 'On: random order. Off: play in sequence.';
+            return 'Ligado: ordem aleatória. Desligado: tocar em sequência.';
         }
-        return 'Mix: On shuffles source order. Off: fixed order.';
+        return '';
     }
 
-    // Shuffle matters for Rotate (photos) or Live Mix On with 2+ sources.
+    // Shuffle matters for Rotate (photos) only — no Mix roster anymore.
     function showShuffleBlock(p) {
         if (p.mode === 'rotate') return true;
-        if (p.mode !== 'live' && !bgState.keepLivePicker) return false;
-        if ((p.liveProvider || '') !== 'mix') return false;
-        var n = window.LiveWallpaper ? LiveWallpaper.enabledSourceKeys().length : 0;
-        return n >= 2;
+        return false;
     }
 
     window.SettingsBackgroundLive = {

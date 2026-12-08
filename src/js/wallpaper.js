@@ -3,12 +3,12 @@
     'use strict';
 
     var INTERVALS = [
-        { key: 'open', label: 'Each time Home opens', ms: 0 },
+        { key: 'open', label: 'Cada vez que a Home abre', ms: 0 },
         { key: '30s', label: '30 s', ms: 30 * 1000 },
         { key: '5m', label: '5 min', ms: 5 * 60 * 1000 },
         { key: '15m', label: '15 min', ms: 15 * 60 * 1000 },
-        { key: '1h', label: '1 hour', ms: 60 * 60 * 1000 },
-        { key: '1d', label: 'Daily', ms: 24 * 60 * 60 * 1000 }
+        { key: '1h', label: '1 hora', ms: 60 * 60 * 1000 },
+        { key: '1d', label: 'Diariamente', ms: 24 * 60 * 60 * 1000 }
     ];
 
     // Decode the next photo (sharp + blur thumb) before it is shown — keep lean on TV.
@@ -177,7 +177,7 @@
         var local = blobUrls[meta.key] || '';
         return {
             key: meta.key,
-            title: meta.title || 'Pinned',
+            title: meta.title || 'Fixada',
             sub: meta.sub || '',
             file: local || meta.file,
             fileFallback: meta.file || '',
@@ -209,7 +209,7 @@
         if (!meta || !meta.key) return null;
         return {
             key: meta.key,
-            title: meta.title || 'Temporary',
+            title: meta.title || 'Temporária',
             sub: meta.sub || '',
             file: meta.file,
             fileFallback: meta.fileFallback || '',
@@ -300,7 +300,7 @@
         return checkHomeFit(entry).then(function (fit) {
             if (!fit.ok) return fit;
             var w = Prefs.get().wallpaper;
-            w.tempPhoto = PhotoUtil.entryFields(entry, entry.title || 'Temporary');
+            w.tempPhoto = PhotoUtil.entryFields(entry, entry.title || 'Temporária');
             w.tempPhoto.source = entry.source || '';
             w.photo = entry.key;
             w.mode = 'photo';
@@ -373,7 +373,7 @@
         function doPin() {
             var finish = saveOnly ? function (m) { rememberPinMeta(m); Prefs.save(); } : activatePin;
             var existing = pinsMeta().find(function (x) { return x.key === entry.key; });
-            var meta = PhotoUtil.entryFields(entry, entry.title || 'Pinned');
+            var meta = PhotoUtil.entryFields(entry, entry.title || 'Fixada');
             meta.remote = true;
             meta.bytes = existing && existing.bytes > 0 ? existing.bytes : 0;
             if (blobUrls[entry.key] || existing) {
@@ -523,6 +523,7 @@
                     : (ms % (60 * 1000) === 0
                         ? (ms / (60 * 1000)) + ' min'
                         : Math.round(ms / 1000) + ' s');
+                // keep 'h'/'min'/'s' unit abbreviations — unchanged across locales
                 return { key: key, label: label, ms: ms };
             }
         }
@@ -606,8 +607,8 @@
         function add(u) {
             if (u && urls.indexOf(u) < 0) urls.push(u);
         }
-        // Display URL first (Immich fullsize / Bing HD / …); fall back if a URL fails to load. Never the
-        // thumb: it is a small preview (Wallhaven's is 300px), which looks soft when stretched to the TV.
+        // Display URL first (Immich fullsize / local file); fall back if a URL fails to load. Never the
+        // thumb: it is a small preview, which looks soft when stretched to the TV.
         add(w.file);
         add(w.fileFallback);
         (w.fileFallbacks || []).forEach(add);
@@ -789,7 +790,7 @@
                 Prefs.save();
             }
             if (changed || thenApply) apply();
-            if (!l.length && needBusy) UI.toast('Live wallpaper unavailable');
+            if (!l.length && needBusy) UI.toast('Plano de fundo ao vivo indisponível');
             return !!changed;
         }, function () {
             if (needBusy) UI.busyHide();
@@ -825,7 +826,7 @@
         apply();
         // Only the pin currently on Home — full shelf waits for Background settings.
         hydrateCurrentPin();
-        // Mix publishes each source as it lands; apply the liveKey it just selected.
+        // Live publishes each source as it lands; apply the liveKey it just selected.
         if (window.LiveWallpaper) {
             LiveWallpaper.onChange(function () {
                 if (!isLive()) return;
@@ -844,7 +845,7 @@
                 apply();
             });
         }
-        // Live fetch / Mix warm after first paint so UI and remote stay responsive.
+        // Live fetch / warm after first paint so UI and remote stay responsive.
         afterPaint(function () {
             if (isLive()) {
                 ensureLive(true).then(function () {

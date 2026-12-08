@@ -20,7 +20,7 @@
         renameDone = done;
         renameAllowEmpty = !!opts.allowEmpty;
         var title = $('rename-title');
-        if (title) title.textContent = opts.title || 'Name';
+        if (title) title.textContent = opts.title || 'Nome';
         var input = $('rename-input');
         input.value = current || '';
         input.maxLength = opts.maxLength || 28;
@@ -44,7 +44,7 @@
         input.classList.remove('secret');
         input.maxLength = 28;
         var title = $('rename-title');
-        if (title) title.textContent = 'Name';
+        if (title) title.textContent = 'Nome';
         UI.back();
         if (save && (value || allowEmpty) && done) done(value);
     }
@@ -54,7 +54,7 @@
             el: $('rename'),
             overlay: true,
             focusEl: function () { return $('rename-input'); },
-            hints: [['OK', 'Save'], ['Back', 'Cancel']],
+            hints: [['OK', 'Salvar'], ['Voltar', 'Cancelar']],
             onShow: function () {
                 setTimeout(function () {
                     var input = $('rename-input');

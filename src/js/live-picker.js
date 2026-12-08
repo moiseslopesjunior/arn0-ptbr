@@ -1,6 +1,7 @@
 /*
- * picker live wallpaper source: fetches and parses its pictures. Shared pool and queue state
- * lives in live-state.js; calls back into live-wallpaper.js go through LiveHooks.
+ * Live wallpaper picker helpers: the pick catalogue (which photos the Settings grid can show for the
+ * current provider) and the picker's warm/load-more entry points. Shared pool and queue state lives in
+ * live-state.js; calls back into live-wallpaper.js go through LiveHooks.
  */
 (function () {
     'use strict';
@@ -23,20 +24,13 @@
         Object.keys(LiveState.pickCatalog).forEach(function (k) {
             var entry = LiveState.pickCatalog[k];
             if (entry.source !== name) return;
-            if (name === 'wallhaven' && !wallhavenCurrent(entry)) return;
             n++;
         });
         return n;
     }
 
-    function topicBatchSize() {
-        return Math.max(1, (LiveState.wallhavenTopics || []).length);
-    }
-
     function pickTargetStep(name) {
-        var step = pickBatch();
-        if (name === 'wallhaven') step *= topicBatchSize();
-        return Math.min(step, PICK_CATALOG_MAX);
+        return Math.min(pickBatch(), PICK_CATALOG_MAX);
     }
 
     function ensurePickTarget(name) {
@@ -87,51 +81,41 @@
         LiveState.items.forEach(function (w) { rememberPick(w, w.source); });
     }
 
-    function wallhavenCurrent(entry) {
-        return !entry || entry.source !== 'wallhaven' ||
-            !LiveSources.wallhaven || LiveSources.wallhaven.wallhavenTopicAllowed(entry.whTopic);
-    }
-
-    // Active catalog for Home / SS. Solo focus hides other sources' history so Next
-    // cannot wander back into Mix leftovers; Wallhaven also respects the active topic.
+    // Active catalog for Home / SS. Solo focus hides other sources' history.
     function list() {
         var p = provider();
         return LiveState.items.filter(function (w) {
-            if (!w || (p !== 'mix' && w.source !== p)) return false;
-            return wallhavenCurrent(w);
+            return w && w.source === p;
         });
     }
 
     function find(key) {
         if (!key) return null;
         return LiveState.items.find(function (w) {
-            return w.key === key && wallhavenCurrent(w);
+            return w.key === key;
         }) || null;
     }
 
-    // Choose as static (single providers only — Mix has no picker).
-    // Catalog lasts while queues drain; show up to pickTarget (default PICK_BATCH).
+    // Choose as static (single provider). Catalog lasts while queues drain.
     function pickList() {
         var p = provider();
-        if (p === 'mix') return [];
         seedPickCatalog();
         var cap = ensurePickTarget(p);
         var out = [];
         Object.keys(LiveState.pickCatalog).forEach(function (k) {
             var w = LiveState.pickCatalog[k];
-            if (!w || !w.file || w.source !== p || !wallhavenCurrent(w)) return;
+            if (!w || !w.file || w.source !== p) return;
             out.push(w);
         });
         out = out.slice(0, cap);
-        // Picker follows catalog/fetch order (Shuffle only affects Mix provider walk).
         return out;
     }
 
-    // Fetch the first PICK_BATCH for the current (non-Mix) provider, then keep filling
-    // queues/plan/catalog in the background (SOURCE_AHEAD) without holding the busy spinner.
+    // Fetch the first PICK_BATCH for the current provider, then keep filling
+    // queues/plan/catalog in the background without holding the busy spinner.
     function warmForPicker() {
         var p = provider();
-        if (p === 'mix' || needsSetup()) return Promise.resolve();
+        if (needsSetup()) return Promise.resolve();
         var want = ensurePickTarget(p);
         preloadPickThumbs();
         function ready() {
@@ -160,9 +144,6 @@
             return LiveState.pickCatalog[key];
         });
         function usable(entry) { return entry && (entry.thumb || entry.file); }
-        if (name === 'mix') {
-            return LiveState.items.find(usable) || entries.find(usable) || null;
-        }
         var found = entries.find(function (entry) { return entry && entry.source === name && usable(entry); });
         if (found) return found;
         found = LiveState.items.find(function (entry) { return entry && entry.source === name && usable(entry); });
@@ -174,7 +155,7 @@
     // Another PICK_BATCH for the current provider (catalog first, then fetch).
     function loadMorePicks() {
         var p = provider();
-        if (p === 'mix' || needsSetup()) return Promise.resolve(0);
+        if (needsSetup()) return Promise.resolve(0);
         var before = pickList().length;
         ensurePickTarget(p);
         LiveState.pickTarget[p] = Math.min(PICK_CATALOG_MAX, LiveState.pickTarget[p] + pickTargetStep(p));
@@ -191,7 +172,7 @@
     }
 
     function status() {
-        if (needsSetup()) return provider() === 'immich' ? 'Set an Immich share link' : 'Set an Unsplash Access Key';
+        if (needsSetup()) return 'Defina um link de compartilhamento do Immich';
         return LiveState.lastError;
     }
 

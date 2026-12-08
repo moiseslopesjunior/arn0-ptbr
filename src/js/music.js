@@ -1,7 +1,8 @@
 /*
  * Ambient playback while the launcher is foreground (including screensaver):
- * curated online Radio (no server) and/or Subsonic/Navidrome.
+ * custom radio streams (Your list) and/or Subsonic/Navidrome.
  * Pauses on document.hidden when another app takes over. Starts only after a user gesture.
+ * SomaFM and Radio Record were cut — only Subsonic, Your list and favourites remain.
  */
 (function () {
     'use strict';
@@ -9,50 +10,9 @@
     var BATCH = 20;
     var REFILL_AT = 3;
     var VOLUMES = [
-        { key: 'low', label: 'Low', value: 0.18 },
-        { key: 'med', label: 'Med', value: 0.35 },
-        { key: 'high', label: 'High', value: 0.55 }
-    ];
-
-    // Curated streams (Radio Record). SomaFM channels come from the SomaFM feed. `urls` = fixed HTTPS list.
-    var SOMA_HOSTS = [
-        'https://ice2.somafm.com/',
-        'https://ice1.somafm.com/',
-        'https://ice4.somafm.com/',
-        'https://ice6.somafm.com/'
-    ];
-    var STATIONS = [
-        // House / dance first (distinct channels — no near-duplicate chill pairs).
-        { id: 'rrdeep', title: 'Deep', genre: 'Deep house', credit: 'Radio Record',
-            urls: [
-                'https://radiorecord.hostingradio.ru/deep96.aacp',
-                'https://radiorecord.hostingradio.ru/deep64.aacp'
-            ] },
-        { id: 'rrhouse', title: 'House Hits', genre: 'House', credit: 'Radio Record',
-            urls: [
-                'https://radiorecord.hostingradio.ru/house96.aacp',
-                'https://radiorecord.hostingradio.ru/house64.aacp'
-            ] },
-        { id: 'rrtechno', title: 'Techno', genre: 'Techno', credit: 'Radio Record',
-            urls: [
-                'https://radiorecord.hostingradio.ru/techno96.aacp',
-                'https://radiorecord.hostingradio.ru/techno64.aacp'
-            ] },
-        { id: 'rrhiphop', title: 'Hip-Hop', genre: 'Hip-hop', credit: 'Radio Record',
-            urls: [
-                'https://radiorecord.hostingradio.ru/rap96.aacp',
-                'https://radiorecord.hostingradio.ru/rap64.aacp'
-            ] },
-        { id: 'rrtrap', title: 'Trap', genre: 'Hip-hop', credit: 'Radio Record',
-            urls: [
-                'https://radiorecord.hostingradio.ru/trap96.aacp',
-                'https://radiorecord.hostingradio.ru/trap64.aacp'
-            ] },
-        { id: 'rrdnb', title: 'Drum & Bass', genre: 'DnB', credit: 'Radio Record',
-            urls: [
-                'https://radiorecord.hostingradio.ru/drumhits96.aacp',
-                'https://radiorecord.hostingradio.ru/drumhits64.aacp'
-            ] }
+        { key: 'low', label: 'Baixo', value: 0.18 },
+        { key: 'med', label: 'Médio', value: 0.35 },
+        { key: 'high', label: 'Alto', value: 0.55 }
     ];
 
     var audio = null;
@@ -69,7 +29,6 @@
     var toastSkip = false;
     var radioMirror = 0;       // index into urlsFor(current station)
     var radioPlayGen = 0;      // ignore stale Audio error after a src change
-    var navSeq = 0;            // latest Next request; a slow SomaFM resolve for an older one is dropped
     var radioUrlNow = '';      // the stream URL currently set on the element
     var listeners = [];
     // Cached playlist entries for source === 'playlist' (shuffled, cursor walks through).
@@ -104,7 +63,7 @@
 
     function customStations() {
         return customList().map(function (c) {
-            return { id: 'custom:' + c.id, title: c.title, genre: 'Your list', url: c.url, custom: true, credit: 'Your list' };
+            return { id: 'custom:' + c.id, title: c.title, genre: 'Sua lista', url: c.url, custom: true, credit: 'Sua lista' };
         });
     }
 
@@ -112,7 +71,7 @@
         return customStations().find(function (s) { return s.id === id; }) || null;
     }
 
-    // The station name comes from the address, e.g. https://ice2.somafm.com/x -> ice2.somafm.com
+    // The station name comes from the address, e.g. https://host/x -> host
     function titleFromUrl(url) {
         var m = String(url).match(/^https?:\/\/([^/?#]+)/i);
         return m ? m[1] : url;
@@ -135,7 +94,7 @@
         var p = prefs();
         var key = 'custom:' + id;
         p.customList = customList().filter(function (c) { return c.id !== id; });
-        if (p.radioId === key) p.radioId = radioStations()[0].id;
+        if (p.radioId === key) p.radioId = '';
         Prefs.save();
         notify();
     }
@@ -151,17 +110,10 @@
         Prefs.save();
     }
 
-    // A SomaFM channel chosen from the catalogue: its stream mirrors are stored with the choice.
-    function somaStation(id) {
-        var sel = prefs().somaSelected;
-        if (!sel || !sel.urls || !sel.urls.length || 'somafm:' + sel.id !== id) return null;
-        return { id: id, title: sel.title, genre: sel.genre || '', credit: 'SomaFM', urls: sel.urls.slice() };
-    }
-
-    // Radio Record stations: from its feed once fetched; the built-in list only while no feed is cached.
+    // No curated stations remain (SomaFM/Radio Record were cut) — only custom streams and
+    // favourites/playlists from Subsonic.
     function radioStations() {
-        var feed = window.RadioRecord ? RadioRecord.current() : [];
-        return feed.length ? feed : STATIONS;
+        return [];
     }
 
     function findStation(id) {
@@ -169,49 +121,18 @@
             var cs = customStation(id);
             if (cs) return cs;
         }
-        if (String(id || '').indexOf('somafm:') === 0) {
-            var soma = somaStation(id);
-            if (soma) return soma;
-        }
         var hit = radioStations().find(function (s) { return s.id === id; });
-        return hit || radioStations()[0];
+        return hit || null;
     }
 
-    // Curated list, plus Custom when a URL is saved (for Next wrap).
-    // Ordered candidate URLs for a station (good host first, then mirrors / aac).
+    // Ordered candidate URLs for a station (Your list entries have a single URL).
     function urlsFor(st) {
         if (!st) return [];
         if (st.custom) {
             return st.url ? [st.url] : [];
         }
         if (st.urls && st.urls.length) return st.urls.slice();
-        var paths = [st.path].concat(st.alt || []).filter(Boolean);
-        var good = String(prefs().radioGoodHost || '');
-        var hosts = SOMA_HOSTS.slice();
-        if (good) {
-            hosts = [good].concat(hosts.filter(function (h) { return h !== good; }));
-        }
-        var out = [];
-        paths.forEach(function (path) {
-            hosts.forEach(function (host) {
-                out.push(host + path);
-            });
-        });
-        return out;
-    }
-
-    function rememberGoodUrl(url) {
-        if (!url) return;
-        var i;
-        for (i = 0; i < SOMA_HOSTS.length; i++) {
-            if (url.indexOf(SOMA_HOSTS[i]) === 0) {
-                if (prefs().radioGoodHost !== SOMA_HOSTS[i]) {
-                    prefs().radioGoodHost = SOMA_HOSTS[i];
-                    Prefs.save();
-                }
-                return;
-            }
-        }
+        return [];
     }
 
     function shuffleInPlace(list) {
@@ -235,22 +156,21 @@
         var p = prefs();
         if (p.source === 'radio') {
             var st = findStation(p.radioId);
-            return st ? st.title : 'Radio';
+            return st ? st.title : 'Rádio';
         }
         if (p.source === 'playlist' && p.playlistName) return p.playlistName;
         if (p.source === 'playlist' && p.playlistId) return 'Playlist';
-        return 'Random';
+        return 'Aleatório';
     }
 
-    // Network / server name for chrome lines: "SomaFM - Groove Salad", "Navidrome - Track".
+    // Network / server name for chrome lines: "Your list - Track", "Navidrome - Track".
     function providerLabel() {
         if (isRadio()) {
             var st = findStation(prefs().radioId);
-            if (!st) return 'Radio';
-            if (st.custom) return 'Your list';
+            if (!st) return 'Rádio';
+            if (st.custom) return 'Sua lista';
             if (st.credit) return st.credit;
-            if (String(st.id || '').indexOf('somafm:') === 0) return 'SomaFM';
-            return 'Radio Record';
+            return 'Rádio';
         }
         return 'Navidrome';
     }
@@ -263,15 +183,15 @@
 
     function statusText() {
         if (!ready()) {
-            return 'Pick Radio, or set a Subsonic server';
+            return 'Escolha Rádio ou configure um servidor Subsonic';
         }
         if (stationFailed) return stationFailed;
         if (lastError) return lastError;
         if (current) {
             return current.title + (current.artist ? ' · ' + current.artist : '');
         }
-        if (prefs().playing) return 'Loading…';
-        return prefs().enabled ? 'Ready' : 'Off';
+        if (prefs().playing) return 'Carregando…';
+        return prefs().enabled ? 'Pronto' : 'Desligado';
     }
 
     function wantPlaying() {
@@ -369,12 +289,12 @@
 
     function onAudioError(failedUrl) {
         var gen = radioPlayGen;
-        lastError = 'Stream failed';
+        lastError = 'Falha no fluxo';
         DevLog.log('Music: stream error');
         if (!isRadio()) {
             if (!toastSkip) {
                 toastSkip = true;
-                UI.toast('Music stream failed — skipping');
+                UI.toast('Falha no fluxo de música — pulando');
             }
             next(true);
             return;
@@ -391,10 +311,10 @@
         var st = findStation(prefs().radioId);
         var urls = urlsFor(st);
         radioMirror++;
-        var title = st.title || 'this station';
+        var title = st ? (st.title || 'esta emissora') : 'esta emissora';
         var action = RadioPlan.afterFailure({ mirrorIndex: radioMirror, mirrorCount: urls.length, skipLeft: autoSkipLeft });
         if (action === 'mirror') {
-            DevLog.log('Music: radio try mirror ' + radioMirror + '/' + urls.length + ' for ' + st.id);
+            DevLog.log('Music: radio try mirror ' + radioMirror + '/' + urls.length + ' for ' + (st ? st.id : ''));
             resetProgressClock();
             playRadioUrl(st, urls[radioMirror], false, gen);
             return;
@@ -403,12 +323,12 @@
         radioMirror = 0;
         if (action === 'skip') {
             autoSkipLeft--;
-            stationFailed = 'Not possible to play ' + title;
-            UI.toast(stationFailed + ' — trying next');
+            stationFailed = 'Não foi possível tocar ' + title;
+            UI.toast(stationFailed + ' — tentando a próxima');
             nextRadio(true);
             return;
         }
-        stopRadio('Not possible to play ' + title);
+        stopRadio('Não foi possível tocar ' + title);
     }
 
     function clearConnect() {
@@ -437,7 +357,7 @@
         // Download ahead of the playhead while playing (engine-managed progressive buffer).
         audio.preload = 'auto';
         audio.addEventListener('ended', function () {
-            if (isRadio()) stopRadio('Stream ended');
+            if (isRadio()) stopRadio('Fluxo terminou');
             else next(true);
         });
         audio.addEventListener('error', function () { onAudioError(audio.src); });
@@ -449,7 +369,6 @@
             clearConnect();
             autoSkipLeft = 0;
             lastError = '';
-            rememberGoodUrl(audio.src);
             startWatch();
         });
         audio.addEventListener('stalled', function () {
@@ -487,12 +406,12 @@
     function ensurePlaylistCache() {
         var p = prefs();
         var id = p.playlistId ? String(p.playlistId) : '';
-        if (!id) return Promise.reject(new Error('No playlist selected'));
+        if (!id) return Promise.reject(new Error('Nenhuma playlist selecionada'));
         if (playlistCache.id === id && playlistCache.songs.length) {
             return Promise.resolve(playlistCache);
         }
         return Subsonic.getPlaylist(id).then(function (pl) {
-            if (!pl.songs.length) throw new Error('Playlist is empty');
+            if (!pl.songs.length) throw new Error('A playlist está vazia');
             playlistCache = {
                 id: id,
                 original: pl.songs.slice(),
@@ -564,9 +483,9 @@
                 ' (' + queue.length + ' total)');
         }).catch(function (e) {
             fetching = false;
-            lastError = (e && e.message) || 'Fetch failed';
+            lastError = (e && e.message) || 'Falha ao buscar';
             DevLog.log('Music: ' + lastError);
-            UI.toast('Music: ' + lastError);
+            UI.toast('Música: ' + lastError);
         });
     }
 
@@ -586,10 +505,8 @@
             p.source = 'radio';
             if (String(p.radioId || '').indexOf('custom:') === 0 && customStation(p.radioId)) {
                 // A saved stream of Your list stays selected.
-            } else if (String(p.radioId || '').indexOf('somafm:') === 0 && somaStation(p.radioId)) {
-                // A chosen SomaFM channel stays selected.
             } else if (!p.radioId || !radioStations().some(function (s) { return s.id === p.radioId; })) {
-                p.radioId = radioStations()[0].id;
+                p.radioId = radioStations().length ? radioStations()[0].id : '';
             }
         } else if (source === 'playlist' && playlist && playlist.id != null) {
             p.source = 'playlist';
@@ -606,7 +523,10 @@
         radioMirror = 0;
         dropCurrentAudio();
         if (p.playing && p.enabled) {
-            if (p.source === 'radio') playStation(findStation(p.radioId), false);
+            if (p.source === 'radio') {
+                var st = findStation(p.radioId);
+                if (st) playStation(st, false);
+            }
             // Start the Navidrome queue directly — do not call next() (Favourites Next would
             // immediately step to the following favourite).
             else nextTrack(true);
@@ -619,6 +539,10 @@
         stationFailed = '';
         autoSkipLeft = 0;
         var st = findStation(id);
+        if (!st) {
+            UI.toast('Fluxo não encontrado');
+            return null;
+        }
         var p = prefs();
         p.source = 'radio';
         p.radioId = st.id;
@@ -637,14 +561,8 @@
         return st;
     }
 
-    // Pick a SomaFM channel from the catalogue. urls are its stream mirrors (from its .pls playlist).
-    function setSomaChannel(channel, urls, play) {
-        storeSoma(channel, urls);
-        return setRadio(prefs().radioId, play);
-    }
-
     function setRadioNav(mode) {
-        var modes = ['favourites', 'list', 'radio', 'somafm'];
+        var modes = ['favourites', 'list'];
         prefs().radioNav = modes.indexOf(mode) >= 0 ? mode : 'all';
         Prefs.save();
         notify();
@@ -658,8 +576,8 @@
             id: st.id,
             title: st.title,
             artist: st.custom
-                ? 'Custom stream'
-                : (st.genre + ' · ' + (st.credit || 'SomaFM')),
+                ? 'Fluxo personalizado'
+                : (st.genre || ''),
             album: st.genre || '',
             radio: true
         };
@@ -694,7 +612,7 @@
                 DevLog.log('Music: play() failed: ' + msg);
                 // Gesture / autoplay block — do not burn through mirrors.
                 if (e && (e.name === 'NotAllowedError' || /not allowed|user gesture|interact/i.test(msg))) {
-                    lastError = 'Play blocked';
+                    lastError = 'Reprodução bloqueada';
                     prefs().playing = false;
                     Prefs.save();
                     stopWatch();
@@ -712,7 +630,7 @@
         if (!st) return;
         var urls = urlsFor(st);
         if (!urls.length) {
-            lastError = st.custom ? 'Set a stream URL' : 'No stream URL';
+            lastError = st.custom ? 'Defina um URL de fluxo' : 'Nenhum URL de fluxo';
             UI.toast(lastError);
             prefs().playing = false;
             Prefs.save();
@@ -725,8 +643,8 @@
         playRadioUrl(st, urls[0], announce, radioPlayGen);
     }
 
-    // What Next steps through: 'all' = curated stations, custom URL, then every SomaFM channel
-    // grouped by genre; 'favourites' = saved favourites (stations + playlists), in saved order.
+    // What Next steps through: 'all' = custom streams, then favourites; 'favourites' = saved
+    // favourites (custom streams + playlists), in saved order.
     function navItems() {
         var p = prefs();
         var favs = Array.isArray(p.favourites) ? p.favourites : [];
@@ -738,7 +656,6 @@
             mode: p.radioNav,
             stations: radioStations(),
             customs: customStations(),
-            somaGroups: window.SomaFM ? SomaFM.groupByGenre(SomaFM.current()) : [],
             favourites: favs
         });
     }
@@ -748,15 +665,6 @@
         var p = prefs();
         if (p.source === 'playlist' && p.playlistId) return 'playlist:' + String(p.playlistId);
         return p.radioId;
-    }
-
-    // Save a SomaFM choice (channel plus resolved mirrors) without starting playback.
-    function storeSoma(channel, urls) {
-        var p = prefs();
-        p.somaSelected = { id: channel.id, title: channel.title, genre: (channel.genres || [])[0] || '', urls: (urls || []).slice() };
-        p.radioId = 'somafm:' + channel.id;
-        p.source = 'radio';
-        Prefs.save();
     }
 
     function nextRadio(auto, user, skips) {
@@ -771,7 +679,7 @@
 
         var list = navItems();
         if (!list.length) {
-            lastError = p.radioNav === 'favourites' ? 'No favourites yet' : 'No stations';
+            lastError = p.radioNav === 'favourites' ? 'Nenhuma favorita ainda' : 'Nenhuma emissora';
             p.playing = false;
             Prefs.save();
             notify();
@@ -779,7 +687,6 @@
         }
         // Play keeps the selected item. Only Next (or skipping a channel with no streams) moves on.
         var item = list[(auto || user) ? RadioPlan.nextIndex(list, currentNavKey()) : RadioPlan.indexOf(list, currentNavKey())];
-        var token = ++navSeq;
         if (item.playlist) {
             playNavItem(item);
             return;
@@ -793,28 +700,6 @@
             playStation(item.station, !auto);
             return;
         }
-        // SomaFM channel: its stream mirrors come from the .pls playlist, so resolve them first.
-        var tries = skips || 0;
-        if (!window.SomaFM) return;
-        SomaFM.resolve(item.soma).then(function (urls) {
-            if (token !== navSeq) return;
-            if (!urls.length) {
-                DevLog.log('Music: no streams for ' + item.soma.title + '; skipping');
-                if (tries >= list.length) {
-                    lastError = 'No streams available';
-                    notify();
-                    return;
-                }
-                p.radioId = item.key;
-                Prefs.save();
-                nextRadio(auto, user, tries + 1);
-                return;
-            }
-            storeSoma(item.soma, urls);
-            radioMirror = 0;
-            resetProgressClock();
-            playStation(findStation(item.key), !auto);
-        });
     }
 
     function playSong(song, announce) {
@@ -833,7 +718,7 @@
         var playPromise = a.play();
         if (playPromise && playPromise.catch) {
             playPromise.catch(function (e) {
-                lastError = 'Play blocked';
+                lastError = 'Reprodução bloqueada';
                 DevLog.log('Music: play() failed: ' + (e && e.message ? e.message : e));
                 prefs().playing = false;
                 Prefs.save();
@@ -860,7 +745,7 @@
                 if (queue.length) nextTrack(auto);
                 else if (prefs().source === 'playlist' && !playlistRepeatOn()) {
                     pause();
-                    UI.toast('Playlist finished');
+                    UI.toast('Playlist terminada');
                 } else {
                     notify();
                 }
@@ -874,10 +759,6 @@
         if (!ready()) return;
         // Favourites Next walks stations ↔ playlists only while Radio is playing.
         // Inside a playlist/random queue, Next (and track end) advances songs — not the radio list.
-        if (prefs().radioNav === 'favourites' && isRadio()) {
-            nextRadio(auto, user);
-            return;
-        }
         if (isRadio()) {
             nextRadio(auto, user);
             return;
@@ -889,7 +770,7 @@
     function prevSong() {
         var p = prefs();
         if (!songHistory.length) {
-            UI.toast('No earlier track');
+            UI.toast('Nenhuma faixa anterior');
             return;
         }
         var song = songHistory.pop();
@@ -905,11 +786,11 @@
 
     function play() {
         if (!ready()) {
-            UI.toast('Pick Radio, or set a Subsonic server');
+            UI.toast('Escolha Rádio ou configure um servidor Subsonic');
             return;
         }
         if (!isRadio() && !Subsonic.configured()) {
-            UI.toast('Set server, user and password in Music settings');
+            UI.toast('Defina servidor, usuário e senha nas Configurações de Música');
             return;
         }
         var p = prefs();
@@ -1065,10 +946,10 @@
             fillMarquee(artist, current.artist || current.album || '', true);
         } else if (lastError) {
             fillMarquee(title, lastError, false);
-            fillMarquee(artist, 'Music', false);
+            fillMarquee(artist, 'Música', false);
         } else {
-            fillMarquee(title, 'Not playing', false);
-            fillMarquee(artist, isRadio() ? 'Radio' : '', false);
+            fillMarquee(title, 'Nada tocando', false);
+            fillMarquee(artist, isRadio() ? 'Rádio' : '', false);
         }
         if (playIcon) playIcon.classList.toggle('hidden', playing);
         if (pauseIcon) pauseIcon.classList.toggle('hidden', !playing);
@@ -1107,31 +988,19 @@
         return !!(audio && !audio.paused && !audio.ended && current);
     }
 
-    // Lab checks for the radio: feeds, Your list, favourites and what Next will play.
+    // Lab checks for the radio: Your list, favourites and what Next will play.
     function labActions() {
         return [
-            { label: 'Radio: check Radio Record list', run: function () {
-                if (!window.RadioRecord) return;
-                RadioRecord.refresh().then(function (list) {
-                    DevLog.log('Radio: Radio Record list: ' + list.length + ' stations' + (list.length ? '' : ' (unavailable)'));
-                });
-            } },
-            { label: 'Radio: check SomaFM list', run: function () {
-                if (!window.SomaFM) return;
-                SomaFM.refresh().then(function (list) {
-                    DevLog.log('Radio: SomaFM list: ' + list.length + ' channels' + (list.length ? '' : ' (unavailable)'));
-                });
-            } },
-            { label: 'Radio: show Next list', run: function () {
+            { label: 'Rádio: mostrar lista da Próxima', run: function () {
                 var items = navItems();
                 DevLog.log('Radio: Next (' + prefs().radioNav + ') has ' + items.length + ' stations; playing ' + prefs().radioId);
                 items.slice(0, 12).forEach(function (it) { DevLog.log('  ' + it.key); });
             } },
-            { label: 'Radio: show Your list', run: function () {
+            { label: 'Rádio: mostrar Sua lista', run: function () {
                 DevLog.log('Radio: Your list has ' + customList().length + ' streams');
                 customList().forEach(function (c) { DevLog.log('  ' + c.title + ' ' + c.url); });
             } },
-            { label: 'Radio: show favourites', run: function () {
+            { label: 'Rádio: mostrar favoritas', run: function () {
                 var favs = Array.isArray(prefs().favourites) ? prefs().favourites : [];
                 DevLog.log('Radio: ' + favs.length + ' favourites');
                 favs.forEach(function (f) { DevLog.log('  ' + f.type + ' ' + f.id + ' ' + (f.title || '')); });
@@ -1140,12 +1009,12 @@
     }
 
     function summary() {
-        if (!ready()) return 'Radio or server';
+        if (!ready()) return 'Rádio ou servidor';
         var p = prefs();
         var src = sourceLabel();
-        if (!p.enabled) return 'Off · ' + src;
+        if (!p.enabled) return 'Desligado · ' + src;
         if (isPlaying() && current) return current.title;
-        return (p.playing ? 'Playing' : 'On · paused') + ' · ' + src;
+        return (p.playing ? 'Tocando' : 'Ligado · pausado') + ' · ' + src;
     }
 
     function onVisibility() {
@@ -1165,15 +1034,16 @@
         songHistory = Array.isArray(prefs().songHistory) ? prefs().songHistory.slice(-HISTORY_SAVE_MAX) : [];
         document.addEventListener('visibilitychange', onVisibility);
         migrateCustomUrl();
-        if (window.SomaFM) SomaFM.refresh();
         applyVolume();
         // Resume the station that was playing when the app closed. If the TV refuses audio until a
         // key is pressed, playback stops and shows Play (see the play() error handler).
         if (prefs().playing && prefs().enabled) {
             setTimeout(function () {
                 if (!(prefs().playing && prefs().enabled)) return;
-                if (prefs().source === 'radio') playStation(findStation(prefs().radioId), false);
-                else next(true);
+                if (prefs().source === 'radio') {
+                    var st = findStation(prefs().radioId);
+                    if (st) playStation(st, false);
+                } else next(true);
             }, 1500);
         }
         var prevBtn = document.getElementById('music-btn-prev');
@@ -1193,20 +1063,13 @@
             prevSong();
             return;
         }
-        if (prefs().radioNav === 'favourites') {
-            var favList = navItems();
-            if (!favList.length) return;
-            var fi = RadioPlan.indexOf(favList, currentNavKey());
-            playNavItem(favList[(fi - 1 + favList.length) % favList.length]);
-            return;
-        }
         var list = navItems();
         if (!list.length) return;
         var i = RadioPlan.indexOf(list, prefs().radioId);
         playNavItem(list[(i - 1 + list.length) % list.length]);
     }
 
-    // Plays one entry of the Next list (station, SomaFM channel, or Navidrome playlist).
+    // Plays one entry of the Next list (custom station or Navidrome playlist).
     function playNavItem(item) {
         if (item.playlist) {
             var pp = prefs();
@@ -1229,16 +1092,6 @@
             playStation(item.station, true);
             return;
         }
-        var token = ++navSeq;
-        if (!window.SomaFM) return;
-        SomaFM.resolve(item.soma).then(function (urls) {
-            if (token !== navSeq) return;
-            if (!urls.length) {
-                UI.toast('Not possible to play ' + item.soma.title);
-                return;
-            }
-            setSomaChannel({ id: item.soma.id, title: item.soma.title, genres: item.soma.genres }, urls, true);
-        });
     }
 
     // The current station or playlist as a favourite entry, or null when it cannot be saved.
@@ -1252,15 +1105,10 @@
             };
         }
         if (!isRadio()) return null;
-        if (String(p.radioId || '').indexOf('somafm:') === 0) {
-            var sel = p.somaSelected;
-            if (!sel || !sel.urls || !sel.urls.length) return null;
-            return { type: 'soma', id: sel.id, title: sel.title, genre: sel.genre || '', urls: sel.urls.slice() };
-        }
         var st = findStation(p.radioId);
         if (!st || !st.id) return null;
         var type = st.custom ? 'custom' : 'station';
-        return { type: type, id: st.id, title: st.title, genre: st.genre || (st.custom ? 'Your list' : '') };
+        return { type: type, id: st.id, title: st.title, genre: st.genre || (st.custom ? 'Sua lista' : '') };
     }
 
     function favouriteIndex(list, entry) {
@@ -1289,31 +1137,21 @@
         return i < 0;
     }
 
-    function providerOf(id) {
-        id = String(id || '');
-        if (id.indexOf('somafm:') === 0) return 'somafm';
-        if (id.indexOf('custom:') === 0) return 'custom';
-        return 'radio';
-    }
+    var RADIO_PROVIDER_LABEL = { custom: 'Sua lista', favourites: 'Favoritas' };
 
-    var RADIO_PROVIDER_LABEL = { radio: 'Radio Record', somafm: 'SomaFM', custom: 'Your list', favourites: 'Favourites' };
-
-    // Radio entries for the Settings-style lists: Radio Record, SomaFM, Your list, Favourites.
+    // Radio entries for the Settings-style lists: Your list, Favourites.
     // Only entries that have something to play are listed.
     function radioProviderList() {
         var out = [];
-        var radio = radioStations().filter(function (st) { return providerOf(st.id) === 'radio'; })[0];
-        if (radio) out.push({ key: 'radio', label: RADIO_PROVIDER_LABEL.radio });
-        if (window.SomaFM && SomaFM.current().length) out.push({ key: 'somafm', label: RADIO_PROVIDER_LABEL.somafm });
         if (customStations().length) out.push({ key: 'custom', label: RADIO_PROVIDER_LABEL.custom });
         if (favouriteEntries().length) out.push({ key: 'favourites', label: RADIO_PROVIDER_LABEL.favourites });
         return out;
     }
 
-    // Saved favourites (stations, your streams and SomaFM channels), in the order they were saved.
+    // Saved favourites (your streams and playlists), in the order they were saved.
     function favouriteEntries() {
         var list = Array.isArray(prefs().favourites) ? prefs().favourites : [];
-        return list.filter(function (f) { return f && (f.type === 'station' || f.type === 'custom' || f.type === 'soma'); });
+        return list.filter(function (f) { return f && (f.type === 'custom' || f.type === 'playlist' || f.type === 'station'); });
     }
 
     // The radio list choices, shared by Settings and the screen saver menu: All channels, then each
@@ -1323,7 +1161,7 @@
     }
 
     function radioNavOptions() {
-        return [{ nav: 'all', label: 'All channels' }].concat(radioProviderList().map(function (x) {
+        return [{ nav: 'all', label: 'Todos os canais' }].concat(radioProviderList().map(function (x) {
             return { nav: navForProvider(x.key), label: x.label };
         }));
     }
@@ -1350,7 +1188,7 @@
 
     window.Music = {
         VOLUMES: VOLUMES,
-        STATIONS: STATIONS,
+        STATIONS: [],
         radioStations: radioStations,
         init: init,
         ready: ready,
@@ -1373,7 +1211,6 @@
         setPlaylistShuffle: setPlaylistShuffle,
         setPlaylistRepeat: setPlaylistRepeat,
         setRadio: setRadio,
-        setSomaChannel: setSomaChannel,
         setRadioNav: setRadioNav,
         customList: customList,
         customStations: customStations,

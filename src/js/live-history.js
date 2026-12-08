@@ -16,7 +16,6 @@
     function rememberPick() { return LiveSources.picker.rememberPick.apply(null, arguments); }
     function saveCache() { return LiveSources.cache.saveCache.apply(null, arguments); }
     function setLiveKey() { return LiveRoster.setLiveKey.apply(null, arguments); }
-    function trackUnsplash() { return LiveSources.unsplash.trackUnsplash.apply(null, arguments); }
 
     function markSeen(entry) {
         if (!entry || !entry.key) return;
@@ -27,8 +26,8 @@
         if (LiveState.seen.length > SEEN_MAX) LiveState.seen = LiveState.seen.slice(LiveState.seen.length - SEEN_MAX);
     }
 
-    // Free sources have tiny unique pools (Bing ~8, NASA ~25). Once every key is in
-    // `seen`, fill would refuse to queue anything — forget this batch so it can cycle.
+    // Free sources have tiny unique pools. Once every key is in `seen`, fill would refuse to
+    // queue anything — forget this batch so it can cycle.
     function forgetSeenEntries(entries) {
         if (!entries || !entries.length) return;
         var dropKey = {};
@@ -43,7 +42,8 @@
         });
     }
 
-    // Drop Mix orphans / mis-tagged cache rows (e.g. Bing URL saved as Immich).
+    // Drop orphans / mis-tagged cache rows from removed sources (e.g. a Bing URL saved as Immich).
+    // Only Immich and the saved-photos pool remain; anything else tagged in an old cache is dropped.
     function entryMatchesSource(w, name) {
         if (!w || !w.file || !name) return false;
         if (w.source && w.source !== name) return false;
@@ -52,20 +52,8 @@
         if (name === 'immich') {
             return /\/api\/assets\//.test(f) || key.indexOf('immich:') === 0;
         }
-        if (name === 'bing') {
-            return /bing\.net|bing\.com|\/th\?id=/i.test(f);
-        }
-        if (name === 'nasa') {
-            return key.indexOf('nasa:') === 0 || /nasa\.gov|apod/i.test(f);
-        }
-        if (name === 'wikimedia') {
-            return key.indexOf('wikimedia:') === 0 || /wikimedia|wikipedia/i.test(f);
-        }
-        if (name === 'unsplash') {
-            return /unsplash\.com|images\.unsplash/i.test(f);
-        }
-        if (name === 'wallhaven') {
-            return /wallhaven\.cc|whvn\.cc/i.test(f) || key.indexOf('wallhaven:') === 0;
+        if (name === 'photos') {
+            return w.source === 'photos' || (w.file && key.indexOf('photos:') === 0);
         }
         return w.source === name;
     }
@@ -85,14 +73,12 @@
         markSeen(entry);
         rememberPick(entry, entry.source);
         setLiveKey(entry.key);
-        if (entry.trackUrl) trackUnsplash([entry]);
         LiveState.fetchedDay = todayKey();
         LiveState.lastFailure = 0;
         LiveState.retryDelay = RETRY_MS;
         LiveState.lastError = '';
         // Debounced — sync localStorage + immediate notify made every photo change hitch on TV.
         saveCache(provider());
-        // First Mix frame landed — later slots may use every ready source again.
         LiveState.avoidSource = '';
         DevLog.log('Live wallpaper: showing ' + (entry.credit || entry.title || entry.key) +
             (entry.source ? ' [' + entry.source + ']' : ''));
@@ -124,7 +110,6 @@
         return !!(entry && entry.file && LiveState.failedFiles[entry.file]);
     }
 
-    // Drop Mix orphans / mis-tagged cache rows (e.g. Bing URL saved as Immich).
     window.LiveHistory = {
         markFailed: markFailed,
         isFailed: isFailed,

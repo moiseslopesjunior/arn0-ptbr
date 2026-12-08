@@ -333,46 +333,43 @@
 
     function liveProviderShortName(key) {
         return {
-            bing: 'Bing', nasa: 'NASA', wikimedia: 'Wiki', wallhaven: 'Wallhaven',
-            unsplash: 'Unsplash', immich: 'Immich', photos: 'Photos', mix: 'Mix'
-        }[key] || String(key || 'Live');
+            immich: 'Immich', photos: 'Fotos'
+        }[key] || String(key || 'Ao vivo');
     }
 
     function quickPickLabel(item) {
         if (item.type === 'background') {
-            return { photo: 'Photo', live: 'Live', off: 'Off' }[item.mode] || item.label || 'Background';
+            return { photo: 'Foto', live: 'Ao vivo', off: 'Desligado' }[item.mode] || item.label || 'Plano de fundo';
         }
         if (item.type === 'live-provider') return liveProviderShortName(item.provider);
         if (item.type === 'console') return item.label || ('HDMI ' + item.hdmi);
-        if (item.type === 'screensaver') return 'Screen Saver';
+        if (item.type === 'screensaver') return 'Protetor de tela';
         if (item.type === 'samsung-home') return 'Samsung';
-        return item.label || 'Shortcut';
+        return item.label || 'Atalho';
     }
 
     // Fuller description used in the Settings management list (the Home tile label is one word).
     function quickPickFullLabel(item) {
-        if (item.type === 'app') return 'App · ' + (item.label || 'App');
+        if (item.type === 'app') return 'Aplicativo · ' + (item.label || 'Aplicativo');
         if (item.type === 'radio') {
-            return (isCustomRadio(item) ? 'Your list · ' : 'Radio Record · ') + (item.label || 'Station');
+            return (isCustomRadio(item) ? 'Sua lista · ' : 'Rádio · ') + (item.label || 'Emissora');
         }
-        if (item.type === 'radio-list') return 'Your list · all streams';
-        if (item.type === 'soma') return 'SomaFM · ' + (item.label || 'Station');
+        if (item.type === 'radio-list') return 'Sua lista · todos os canais';
         if (item.type === 'playlist') return 'Playlist · ' + (item.label || 'Playlist');
-        if (item.type === 'live-provider') return 'Live photos · ' + liveProviderShortName(item.provider);
-        if (item.type === 'console') return 'Console · ' + (item.label || 'HDMI ' + item.hdmi);
+        if (item.type === 'live-provider') return 'Fotos ao vivo · ' + liveProviderShortName(item.provider);
+        if (item.type === 'console') return 'Entrada · ' + (item.label || 'HDMI ' + item.hdmi);
         if (item.type === 'background') {
-            return 'Background · ' + ({ photo: 'Photo', live: 'Live', off: 'Off' }[item.mode] || item.label || '');
+            return 'Plano de fundo · ' + ({ photo: 'Foto', live: 'Ao vivo', off: 'Desligado' }[item.mode] || item.label || '');
         }
-        if (item.type === 'screensaver') return 'Screen Saver';
+        if (item.type === 'screensaver') return 'Protetor de tela';
         if (item.type === 'samsung-home') return 'Samsung Home';
-        return item.label || 'Shortcut';
+        return item.label || 'Atalho';
     }
 
     function quickPickBadge(item) {
         if (item.type === 'app') return 'APP';
-        if (item.type === 'radio') return isCustomRadio(item) ? 'URL' : 'RADIO RECORD';
+        if (item.type === 'radio') return isCustomRadio(item) ? 'URL' : 'RADIO';
         if (item.type === 'radio-list') return 'LIST';
-        if (item.type === 'soma') return 'SOMAFM';
         if (item.type === 'playlist') return 'MUSIC';
         if (item.type === 'live-provider') return 'LIVE';
         if (item.type === 'console') return 'HDMI ' + item.hdmi;
@@ -391,7 +388,6 @@
     function quickPickColor(item) {
         if (item.type === 'radio') return isCustomRadio(item) ? '#2d6f73' : '#3d4f87';
         if (item.type === 'radio-list') return '#1f6e52';
-        if (item.type === 'soma') return '#7a3d8f';
         if (item.type === 'playlist') return '#80532d';
         if (item.type === 'live-provider') return '#28667c';
         if (item.type === 'background') {
@@ -423,7 +419,7 @@
             var appItem = {
                 kind: 'app',
                 id: item.id,
-                label: item.label || (app && app.name) || 'App',
+                label: item.label || (app && app.name) || 'Aplicativo',
                 brand: app ? findBrand(app) : findBrand(item.brand || ''),
                 iconPath: app && app.iconPath || ''
             };
@@ -444,7 +440,6 @@
             var icons = {
                 radio: somaIcon,
                 'radio-list': somaIcon,
-                soma: somaIcon,
                 playlist: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h9v1.8H3zm0 4h9v1.8H3zm0 4h7v1.8H3zm13-7.5 5-1v8.2a1.6 1.6 0 1 1-1.4-1.6V7l-2 .4v5.3a1.6 1.6 0 1 1-1.4-1.6V5.5z"/></svg>',
                 background: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 19V5H3v14h18zM5 7h14v10H5zm2 8 3.2-4 2.4 3 1.8-2 2.6 3z"/><circle cx="9" cy="10" r="1.2"/></svg>',
                 'live-provider': '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 19V5H3v14h18zM5 7h14v10H5zm2 8 3.2-4 2.4 3 1.8-2 2.6 3z"/><circle cx="9" cy="10" r="1.2"/><path d="M17.5 3.5a3 3 0 0 0-2.9 2.4A2.2 2.2 0 0 0 15.2 10h4.5a1.8 1.8 0 0 0 .1-3.6 2.5 2.5 0 0 0-2.3-2.9z"/></svg>',
@@ -464,13 +459,13 @@
                 var preview = item.mode === 'live' ? liveBackgroundPreview() : localBackgroundPreview();
                 image = preview && (preview.thumb || preview.file);
                 if (item.mode === 'live' && !image) {
-                    var liveProv = (Prefs.get().wallpaper.liveProvider) || 'mix';
-                    var validProv = liveProv !== 'mix' && window.LiveRoster && LiveRoster.sourceConfigured &&
+                    var liveProv = (Prefs.get().wallpaper.liveProvider) || 'immich';
+                    var validProv = window.LiveRoster && LiveRoster.sourceConfigured &&
                         LiveRoster.sourceConfigured(liveProv);
                     if (!validProv) {
                         var enabled = (window.LiveRoster && LiveRoster.enabledSourceKeys
                             ? LiveRoster.enabledSourceKeys() : []) || [];
-                        liveProv = enabled[0] || 'bing';
+                        liveProv = enabled[0] || 'immich';
                     }
                     warmQuickProviderPreview(liveProv);
                 }
@@ -505,7 +500,7 @@
         var face = el('div', 'tile quick-tile add-tile');
         face.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>';
         wrap.appendChild(face);
-        wrap.appendChild(el('div', 'label', 'Add shortcut'));
+        wrap.appendChild(el('div', 'label', 'Adicionar atalho'));
         wrap._item = { kind: 'quick-pick-add' };
         return wrap;
     }
@@ -524,7 +519,7 @@
             '<rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/>' +
             '<rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>';
         wrap.appendChild(tile);
-        wrap.appendChild(el('div', 'label', 'All apps'));
+        wrap.appendChild(el('div', 'label', 'Todos os apps'));
         wrap._item = { kind: 'all' };
         return wrap;
     }
@@ -537,7 +532,7 @@
             var face = el('div', 'tile all-tile add-tile');
             face.innerHTML = plus;
             app.appendChild(face);
-            app.appendChild(el('div', 'label', 'Add console'));
+            app.appendChild(el('div', 'label', 'Adicionar entrada'));
             app._item = { kind: 'add-console' };
             return app;
         }
@@ -698,7 +693,7 @@
         if (!list) return;
         list.innerHTML = '';
         var addLi = el('li', 'setting-row setting-row-action');
-        addLi.appendChild(el('span', 'setting-label', 'Add shortcut'));
+        addLi.appendChild(el('span', 'setting-label', 'Adicionar atalho'));
         addLi._item = { kind: 'quick-pick-add' };
         list.appendChild(addLi);
         quickPicks().forEach(function (item, i) {
@@ -784,8 +779,8 @@
                 return false;
             },
             hints: function () {
-                if (qpMoveIndex >= 0) return [['▲▼', 'Move'], ['OK / Back', 'Drop']];
-                return [['OK', 'Remove'], ['Hold OK', 'Move'], ['◀', 'Back']];
+                if (qpMoveIndex >= 0) return [['▲▼', 'Mover'], ['OK / Back', 'Soltar']];
+                return [['OK', 'Remover'], ['Segurar OK', 'Mover'], ['◀', 'Voltar']];
             }
         });
         document.addEventListener('keyup', function (e) {
@@ -815,16 +810,16 @@
         var list = quickPicks();
         var item = list[index];
         if (!item) return;
-        UI.menu('Remove ' + quickPickFullLabel(item) + '?', [
-            { label: 'Cancel', kind: 'action', current: true },
+        UI.menu('Remover ' + quickPickFullLabel(item) + '?', [
+            { label: 'Cancelar', kind: 'action', current: true },
             {
-                label: 'Remove',
+                label: 'Remover',
                 kind: 'danger',
                 run: function () {
                     var next = quickPicks().slice();
                     next.splice(index, 1);
                     setQuickPicks(next);
-                    UI.toast('Removed');
+                    UI.toast('Removido');
                     if (window.Sound) Sound.play('ok');
                     renderQuickPickManageList();
                     if (UI.isVisible('quick-pick-manage')) UI.refresh();
@@ -850,7 +845,7 @@
         var li = el('li', 'setting-row setting-row-action');
         li.appendChild(el('span', 'setting-label', input.label || ('HDMI ' + input.hdmi)));
         li.appendChild(el('span', 'setting-value',
-            'HDMI ' + input.hdmi + (input.hidden ? ' · hidden' : '')));
+            'HDMI ' + input.hdmi + (input.hidden ? ' · oculta' : '')));
         li._item = { kind: 'console-manage', index: index };
         return li;
     }
@@ -860,7 +855,7 @@
         if (!list) return;
         list.innerHTML = '';
         var addLi = el('li', 'setting-row setting-row-action');
-        addLi.appendChild(el('span', 'setting-label', 'Add console'));
+        addLi.appendChild(el('span', 'setting-label', 'Adicionar entrada'));
         addLi._item = { kind: 'console-add' };
         list.appendChild(addLi);
         inputs().forEach(function (input, i) {
@@ -960,8 +955,8 @@
                 return false;
             },
             hints: function () {
-                if (cmMoveIndex >= 0) return [['▲▼', 'Move'], ['OK / Back', 'Drop']];
-                return [['OK', 'Options'], ['Hold OK', 'Move'], ['◀', 'Back']];
+                if (cmMoveIndex >= 0) return [['▲▼', 'Mover'], ['OK / Back', 'Soltar']];
+                return [['OK', 'Opções'], ['Segurar OK', 'Mover'], ['◀', 'Voltar']];
             }
         });
         document.addEventListener('keyup', function (e) {
@@ -998,16 +993,16 @@
                     : (pick.type === 'console' ? pick.hdmi : pick.id));
             return pick.type === item.type && other === key;
         })) {
-            UI.toast('Already in Quick picks');
+            UI.toast('Já está nas escolhas rápidas');
             return;
         }
         if (list.length >= quickCapacity()) {
-            UI.toast('Quick picks is full');
+            UI.toast('Escolhas rápidas cheias');
             return;
         }
         list.push(item);
         setQuickPicks(list);
-        UI.toast('Added ' + (item.label || 'shortcut'));
+        UI.toast('Adicionado ' + (item.label || 'atalho'));
         if (window.Sound) Sound.play('ok');
     }
 
@@ -1025,7 +1020,7 @@
             if (i.kind === 'tvsettings' || i.action === 'tvsettings') {
                 return {
                     action: 'tvsettings',
-                    label: i.label || 'TV Settings',
+                    label: i.label || 'Config. TV',
                     brand: 'tvsettings'
                 };
             }
@@ -1187,7 +1182,7 @@
         if (reserveAdd) row.appendChild(addConsoleTile(true));
         section2.classList.toggle('hidden', mode === 'hidden' || (mode === 'consoles' && empty));
         section2.classList.toggle('quick-picks', mode === 'quick');
-        section2.querySelector('h2').textContent = mode === 'quick' ? 'Quick picks' : 'Consoles';
+        section2.querySelector('h2').textContent = mode === 'quick' ? 'Escolhas rápidas' : 'Entradas';
         applyMovingClass();
         applyInputStatus();
         syncAllShelfMore();
@@ -1205,13 +1200,13 @@
             return i.id === item.id;
         });
         if (exists) {
-            UI.toast('Already on Home');
+            UI.toast('Já está na Home');
             if (window.Sound) Sound.play('edge');
             return;
         }
         items.push(item);
         setHomeItems(items);
-        UI.toast('Added ' + item.label + ' to Home');
+        UI.toast('Adicionado ' + item.label + ' à Home');
         if (window.Sound) Sound.play('ok');
     }
 
@@ -1446,21 +1441,21 @@
         if (idx < 0 || idx >= items.length) return true;
         if (rearrange.kind === 'app') {
             if (items.length <= 1) {
-                UI.toast('Home needs at least one app');
+                UI.toast('A Home precisa de pelo menos um aplicativo');
                 if (window.Sound) Sound.play('edge');
                 return true;
             }
         }
         var item = items[idx];
         var name = (item && (item.label || item.name || item.title)) ||
-            (rearrange.kind === 'app' ? 'this app' : (rearrange.kind === 'quick' ? 'this shortcut' : 'this console'));
+            (rearrange.kind === 'app' ? 'este aplicativo' : (rearrange.kind === 'quick' ? 'este atalho' : 'esta entrada'));
         var title = rearrange.kind === 'app'
-            ? ('Remove ' + name + ' from Home?')
-            : ('Remove ' + name + '?');
+            ? ('Remover ' + name + ' da Home?')
+            : ('Remover ' + name + '?');
         UI.menu(title, [
-            { label: 'Cancel', kind: 'action', current: true },
+            { label: 'Cancelar', kind: 'action', current: true },
             {
-                label: 'Remove',
+                label: 'Remover',
                 kind: 'danger',
                 run: rearrangeRemoveApply
             }
@@ -1498,7 +1493,7 @@
         var consoles = inputs();
         var ci = consoles.findIndex(function (c) { return c.hdmi === qitem.hdmi; });
         if (ci < 0) {
-            UI.toast('That console no longer exists');
+            UI.toast('Essa entrada não existe mais');
             return true;
         }
         var quickIndex = rearrange.index;
@@ -1578,17 +1573,17 @@
 
     function quickPickerRoot() {
         if (quickPicks().length >= quickCapacity()) {
-            UI.toast('Quick picks is full · remove one first');
+            UI.toast('Escolhas rápidas cheias · remova uma primeiro');
             return;
         }
-        UI.menu('Add Quick pick', [
-            { label: 'App', value: 'Browse', run: openQuickApps },
-            { label: 'Console', value: 'Browse', run: openQuickConsoles },
-            { label: 'Radio station', value: 'Browse', run: openQuickRadio },
-            { label: 'Navidrome playlist', value: 'Browse', run: openQuickPlaylists },
-            { label: 'Background mode', value: 'Browse', run: openQuickBackground },
-            { label: 'Screen Saver', value: 'Jump straight to it', run: function () {
-                addQuickPick({ type: 'screensaver', label: 'Screen Saver' });
+        UI.menu('Adicionar escolha rápida', [
+            { label: 'Aplicativo', value: 'Navegar', run: openQuickApps },
+            { label: 'Entrada', value: 'Navegar', run: openQuickConsoles },
+            { label: 'Estação de rádio', value: 'Navegar', run: openQuickRadio },
+            { label: 'Playlist Navidrome', value: 'Navegar', run: openQuickPlaylists },
+            { label: 'Modo de fundo', value: 'Navegar', run: openQuickBackground },
+            { label: 'Protetor de tela', value: 'Ir direto', run: function () {
+                addQuickPick({ type: 'screensaver', label: 'Protetor de tela' });
             } },
             { label: 'Samsung Home', value: 'Smart Hub', run: function () {
                 addQuickPick({ type: 'samsung-home', label: 'Samsung Home' });
@@ -1615,10 +1610,10 @@
             };
         });
         rows.push({
-            label: 'Add new console…',
+            label: 'Adicionar nova entrada…',
             run: function () {
                 if (!window.SettingsConsoles || !SettingsConsoles.add) {
-                    UI.toast('Could not add a console here');
+                    UI.toast('Não foi possível adicionar uma entrada aqui');
                     return;
                 }
                 SettingsConsoles.add(function (index) {
@@ -1635,17 +1630,17 @@
                 });
             }
         });
-        quickActionMenu('Add console shortcut', rows, { onBack: quickPickerRoot });
+        quickActionMenu('Adicionar atalho de entrada', rows, { onBack: quickPickerRoot });
     }
 
     function openQuickApps() {
         var root = quickPickerRoot;
         var apps = Apps.allSorted(state.apps, false);
         if (!apps.length) {
-            UI.toast('No apps available yet');
+            UI.toast('Nenhum aplicativo disponível ainda');
             return;
         }
-        quickActionMenu('Add app shortcut', apps.map(function (app) {
+        quickActionMenu('Adicionar atalho de aplicativo', apps.map(function (app) {
             return {
                 label: app.label,
                 run: function () {
@@ -1656,60 +1651,10 @@
     }
 
     function openQuickRadio() {
-        UI.menu('Add radio shortcut', [
-            { label: 'Radio Record', value: 'Browse', run: function () { openQuickRadioGenres('record'); } },
-            { label: 'SomaFM', value: 'Browse', run: function () { openQuickRadioGenres('soma'); } },
-            { label: 'Your list', value: 'Browse', run: openQuickYourList }
+        UI.menu('Adicionar atalho de rádio', [
+            { label: 'Sua lista', value: 'Navegar', run: openQuickYourList },
+            { label: 'URL de stream personalizada…', value: 'Adicionar', run: addQuickRadioUrl }
         ], { onBack: quickPickerRoot });
-    }
-
-    function quickRadioSource(key) {
-        if (key === 'record') {
-            return {
-                name: 'Radio Record',
-                refresh: function () { return window.RadioRecord ? RadioRecord.refresh() : Promise.resolve([]); },
-                groups: function () {
-                    return window.RadioRecord && Music.radioStations
-                        ? RadioRecord.groupByGenre(Music.radioStations()) : [];
-                }
-            };
-        }
-        return {
-            name: 'SomaFM',
-            refresh: function () { return window.SomaFM ? SomaFM.refresh() : Promise.resolve([]); },
-            groups: function () {
-                return window.SomaFM ? SomaFM.groupByGenre(SomaFM.current()) : [];
-            }
-        };
-    }
-
-    function openQuickRadioGenres(key) {
-        var source = quickRadioSource(key);
-        quickAsyncStep(source.refresh(), function () {
-            var groups = source.groups();
-            if (!groups.length) {
-                UI.toast(source.name + ' unavailable — check the connection');
-                return;
-            }
-            UI.menu('Add ' + source.name + ' · Genre', groups.map(function (group) {
-                return {
-                    label: group.genre,
-                    value: String(group.channels.length),
-                    run: function () { openQuickRadioStations(key, group); }
-                };
-            }), { onBack: openQuickRadio });
-        });
-    }
-
-    function openQuickRadioStations(key, group) {
-        var source = quickRadioSource(key);
-        quickActionMenu('Add ' + source.name + ' · ' + group.genre, group.channels.map(function (station) {
-            var type = key === 'soma' ? 'soma' : 'radio';
-            return {
-                label: station.title,
-                run: function () { addQuickPick({ type: type, id: station.id, label: station.title }); }
-            };
-        }), { onBack: function () { openQuickRadioGenres(key); } });
     }
 
     function openQuickYourList() {
@@ -1717,9 +1662,9 @@
         var options = [];
         if (stations.length > 1) {
             options.push({
-                label: 'Your list · all ' + stations.length + ' streams (Next steps through)',
+                label: 'Sua lista · todos os ' + stations.length + ' canais (Next avança por eles)',
                 run: function () {
-                    addQuickPick({ type: 'radio-list', id: 'yourlist', label: 'Your list' });
+                    addQuickPick({ type: 'radio-list', id: 'yourlist', label: 'Sua lista' });
                 }
             });
         }
@@ -1731,41 +1676,41 @@
                 }
             });
         });
-        options.push({ label: 'Add custom stream URL…', run: addQuickRadioUrl });
-        quickActionMenu('Add from Your list', options, { onBack: openQuickRadio });
+        options.push({ label: 'Adicionar URL de stream personalizada…', run: addQuickRadioUrl });
+        quickActionMenu('Adicionar da sua lista', options, { onBack: openQuickRadio });
     }
 
     function addQuickRadioUrl() {
         if (!window.SettingsCore || !SettingsCore.rename) {
-            UI.toast('Custom radio entry is unavailable');
+            UI.toast('Entrada de rádio personalizada indisponível');
             return;
         }
         SettingsCore.rename('https://', function (url) {
             var entry = Music.addCustomUrl(url);
             if (!entry) {
-                UI.toast('Enter an HTTPS stream URL');
+                UI.toast('Insira uma URL de stream HTTPS');
                 return;
             }
             addQuickPick({ type: 'radio', id: 'custom:' + entry.id, label: entry.title });
-        }, { title: 'Custom stream URL', maxLength: 200 });
+        }, { title: 'URL de stream personalizada', maxLength: 200 });
     }
 
     function openQuickPlaylists() {
         var root = quickPickerRoot;
         if (!window.Subsonic || !Subsonic.configured()) {
-            UI.toast('Configure Navidrome in Music settings first');
+            UI.toast('Configure o Navidrome nas Configurações de Música primeiro');
             return;
         }
         quickAsyncStep(Subsonic.getPlaylists(), function (playlists, failed) {
             if (failed) {
-                UI.toast('Could not load playlists');
+                UI.toast('Não foi possível carregar as playlists');
                 return;
             }
             if (!playlists.length) {
-                UI.toast('No Navidrome playlists found');
+                UI.toast('Nenhuma playlist do Navidrome encontrada');
                 return;
             }
-            quickActionMenu('Add playlist shortcut', playlists.map(function (playlist) {
+            quickActionMenu('Adicionar atalho de playlist', playlists.map(function (playlist) {
                 return {
                     label: playlist.name,
                     run: function () {
@@ -1805,24 +1750,24 @@
         var modes = [
             {
                 mode: 'photo',
-                label: 'Photo',
+                label: 'Foto',
                 mini: quickMenuMini('background', 'photo', local && (local.thumb || local.file)),
-                run: function () { addQuickPick({ type: 'background', mode: 'photo', label: 'Photo' }); }
+                run: function () { addQuickPick({ type: 'background', mode: 'photo', label: 'Foto' }); }
             },
             {
                 mode: 'live',
-                label: 'Live',
+                label: 'Ao vivo',
                 mini: quickMenuMini('background', 'live', live && (live.thumb || live.file)),
                 run: openQuickLiveProviders
             },
             {
                 mode: 'off',
-                label: 'Off',
+                label: 'Desligado',
                 mini: quickMenuMini('background', 'off'),
-                run: function () { addQuickPick({ type: 'background', mode: 'off', label: 'Off' }); }
+                run: function () { addQuickPick({ type: 'background', mode: 'off', label: 'Desligado' }); }
             }
         ];
-        quickActionMenu('Add background shortcut', modes, { onBack: root });
+        quickActionMenu('Adicionar atalho de fundo', modes, { onBack: root });
     }
 
     function openQuickLiveProviders() {
@@ -1831,10 +1776,10 @@
         var providers = (window.LiveWallpaper && LiveWallpaper.PROVIDERS || [])
             .filter(function (provider) { return available.indexOf(provider.key) >= 0; });
         if (!providers.length) {
-            UI.toast('No live photo sources are available');
+            UI.toast('Nenhuma fonte de fotos ao vivo disponível');
             return;
         }
-        quickActionMenu('Add live provider shortcut', providers.map(function (provider) {
+        quickActionMenu('Adicionar atalho de fonte ao vivo', providers.map(function (provider) {
             return {
                 label: provider.label,
                 value: 'Add',
@@ -1856,51 +1801,28 @@
     function activateLiveProviderPick(pick) {
         if (!window.LiveWallpaper || !LiveWallpaper.switchableProviders ||
                 LiveWallpaper.switchableProviders().indexOf(pick.provider) < 0) {
-            UI.toast('Set up this live source in Background settings first');
+            UI.toast('Configure esta fonte ao vivo nas Configurações de Plano de fundo primeiro');
             return;
         }
         var wallpaper = Prefs.get().wallpaper;
-        var changed = wallpaper.liveProvider !== pick.provider;
-        if (pick.provider === 'mix') {
-            if (changed) LiveWallpaper.setMixMode(true);
-        } else if (LiveWallpaper.selectLiveProvider(pick.provider) == null) {
-            UI.toast('This live source is no longer available');
+        if (LiveWallpaper.selectLiveProvider(pick.provider) == null) {
+            UI.toast('Esta fonte ao vivo não está mais disponível');
             return;
         }
         wallpaper.mode = 'live';
         Prefs.save();
-        if (pick.provider === 'mix' && changed) LiveWallpaper.switchProvider();
         Wallpaper.ensureLive(true);
     }
 
     function playQuickSoma(id) {
-        if (!window.SomaFM) {
-            UI.toast('SomaFM is unavailable');
-            return;
-        }
-        function resolveChannel(channels) {
-            var channel = (channels || []).find(function (entry) { return entry.id === id; });
-            if (!channel) {
-                UI.toast('This SomaFM channel is no longer available');
-                return;
-            }
-            UI.busy(SomaFM.resolve(channel)).then(function (urls) {
-                if (!urls.length) {
-                    UI.toast('Could not load this SomaFM channel');
-                    return;
-                }
-                Music.setSomaChannel(channel, urls, true);
-            }, function () { UI.toast('Could not load this SomaFM channel'); });
-        }
-        var cached = SomaFM.current ? SomaFM.current() : [];
-        if (cached.some(function (entry) { return entry.id === id; })) resolveChannel(cached);
-        else UI.busy(SomaFM.refresh()).then(resolveChannel, function () { resolveChannel(SomaFM.current()); });
+        // SomaFM was removed — a saved quick pick can no longer play.
+        UI.toast('SomaFM não está mais disponível');
     }
 
     function playQuickRadioList() {
         var stations = Music.customStations ? Music.customStations() : [];
         if (!stations.length) {
-            UI.toast('Your list is empty');
+            UI.toast('Sua lista está vazia');
             return;
         }
         if (Music.setRadioNav) Music.setRadioNav('list');
@@ -1917,7 +1839,7 @@
             var stations = (Music.radioStations ? Music.radioStations() : []).concat(
                 Music.customStations ? Music.customStations() : []);
             if (!stations.some(function (station) { return station.id === pick.id; })) {
-                UI.toast('This radio station is no longer available');
+                UI.toast('Esta estação de rádio não está mais disponível');
                 return;
             }
             Music.setRadio(pick.id, true);
@@ -1988,7 +1910,7 @@
             tile.classList.toggle('input-on', on);
             if (tile._portLabel) {
                 tile._portLabel.textContent = on
-                    ? ('Connected · HDMI ' + tile._item.hdmi)
+                    ? ('Conectado · HDMI ' + tile._item.hdmi)
                     : ('HDMI ' + tile._item.hdmi);
             }
         });
@@ -2028,7 +1950,7 @@
         UI.resetScroll(grid);
         var items = Apps.allSorted(state.apps, state.showEverything);
         items.forEach(function (item) { grid.appendChild(appTile(item, true)); });
-        $('all-count').textContent = items.length + ' apps';
+        $('all-count').textContent = items.length + ' apps';  // keep 'apps' as a unit in the count
     }
 
     // All apps can contain hundreds of entries. Keep the grid available for focus navigation,
@@ -2057,9 +1979,9 @@
 
     function renderLab() {
         var actions = [
-            { label: 'Send installed app list to log', run: labDumpApps },
-            { label: 'Read raw HDMI metadata', run: labReadInputs },
-            { label: 'Open Samsung TV viewer only', run: function () { runLogged('Open TV viewer', Inputs.openViewer()); } }
+            { label: 'Enviar lista de aplicativos instalados para o log', run: labDumpApps },
+            { label: 'Ler metadados brutos de HDMI', run: labReadInputs },
+            { label: 'Abrir só o visualizador da TV Samsung', run: function () { runLogged('Abrir visualizador de TV', Inputs.openViewer()); } }
         ];
         if (window.Sound) actions = actions.concat(Sound.actions());
         if (window.Weather) actions = actions.concat(Weather.actions());
@@ -2072,9 +1994,9 @@
         inputs().forEach(function (input) {
             var item = { kind: 'input', hdmi: input.hdmi, label: input.label };
             var name = input.label + ' (HDMI ' + input.hdmi + ')';
-            actions.push({ label: name + ': switch + viewer', run: function () { openInput(item, 'switch+viewer'); } });
-            actions.push({ label: name + ': switch only', run: function () { openInput(item, 'switch'); } });
-            actions.push({ label: name + ': inside launcher', run: function () { openInput(item, 'inapp'); } });
+            actions.push({ label: name + ': alternar + visualizador', run: function () { openInput(item, 'switch+viewer'); } });
+            actions.push({ label: name + ': só alternar', run: function () { openInput(item, 'switch'); } });
+            actions.push({ label: name + ': dentro do launcher', run: function () { openInput(item, 'inapp'); } });
         });
         var list = $('lab-list');
         list.innerHTML = '';
@@ -2110,13 +2032,13 @@
 
     function launchApp(item) {
         runLogged('Launch ' + item.id, Apps.launch(item.id)).catch(function (err) {
-            UI.toast('Could not open ' + item.label + ': ' + DevLog.errorText(err));
+            UI.toast('Não foi possível abrir ' + item.label + ': ' + DevLog.errorText(err));
         });
     }
 
     function openTvSettings() {
-        runLogged('TV Settings', Apps.openTvSettings()).catch(function (err) {
-            UI.toast('Could not open TV Settings: ' + DevLog.errorText(err));
+        runLogged('Config. TV', Apps.openTvSettings()).catch(function (err) {
+            UI.toast('Não foi possível abrir as Config. TV: ' + DevLog.errorText(err));
         });
     }
 
@@ -2126,7 +2048,7 @@
             log('Current source now: ' + Inputs.describeSource(Inputs.current()));
             if (result === 'inapp') enterTvMode();
         }).catch(function (err) {
-            UI.toast('Could not switch to ' + item.label + ': ' + DevLog.errorText(err));
+            UI.toast('Não foi possível alternar para ' + item.label + ': ' + DevLog.errorText(err));
         });
     }
 
@@ -2145,7 +2067,7 @@
         runLogged('App list', Apps.getInstalledApps()).then(function (apps) {
             log('apps: ' + apps.length + ' total, ' + apps.filter(function (a) { return a.show; }).length + ' with show=true',
                 apps.map(Apps.describe));
-            UI.toast('Sent ' + apps.length + ' apps to the log');
+            UI.toast('Enviados ' + apps.length + ' aplicativos para o log');
         }).catch(function () {});
     }
 
@@ -2347,7 +2269,7 @@
             if (document.hidden) state.pendingApps = list;
             else setApps(list);
         }).catch(function (err) {
-            if (!document.hidden) UI.toast('Could not list apps: ' + DevLog.errorText(err));
+            if (!document.hidden) UI.toast('Não foi possível listar os apps: ' + DevLog.errorText(err));
             log('App list failed: ' + DevLog.errorText(err));
         }).then(function () {
             state.loadingApps = false;
@@ -2382,34 +2304,34 @@
             },
             hints: function () {
                 if (rearrange.active) {
-                    var moveHints = [['◀▶', 'Move'], ['▼', 'Remove']];
+                    var moveHints = [['◀▶', 'Mover'], ['▼', 'Remover']];
                     if (rearrange.kind === 'input' && rearrange.index >= 0) {
-                        moveHints.push(['▲', 'Options']);
+                        moveHints.push(['▲', 'Opções']);
                     } else if (rearrange.kind === 'quick' && rearrange.index >= 0) {
                         var pickMoving = rearrange.items[rearrange.index];
-                        if (pickMoving && pickMoving.type === 'console') moveHints.push(['▲', 'Options']);
+                        if (pickMoving && pickMoving.type === 'console') moveHints.push(['▲', 'Opções']);
                     }
-                    moveHints.push(['OK', 'Done'], ['Back', 'Cancel']);
+                    moveHints.push(['OK', 'Concluir'], ['Back', 'Cancelar']);
                     return moveHints;
                 }
                 var el = document.querySelector('#home .focused');
                 var item = el && el._item;
-                var ok = 'Open';
-                if (item && item.kind === 'settings') ok = 'Settings';
+                var ok = 'Abrir';
+                if (item && item.kind === 'settings') ok = 'Configurações';
                 else if (item && item.kind === 'music') {
-                    if (item.action === 'next') ok = 'Next';
-                    else if (item.action === 'prev') ok = 'Previous';
-                    else ok = (Music.isPlaying && Music.isPlaying()) ? 'Pause' : 'Play';
-                } else if (item && item.kind === 'input') ok = 'Switch';
-                else if (item && (item.kind === 'add-console' || item.kind === 'quick-pick-add')) ok = 'Add';
+                    if (item.action === 'next') ok = 'Próxima';
+                    else if (item.action === 'prev') ok = 'Anterior';
+                    else ok = (Music.isPlaying && Music.isPlaying()) ? 'Pausar' : 'Tocar';
+                } else if (item && item.kind === 'input') ok = 'Alternar';
+                else if (item && (item.kind === 'add-console' || item.kind === 'quick-pick-add')) ok = 'Adicionar';
                 // ▲ Settings only when Up from gear/music opens Settings (not from apps/consoles).
                 var hints = [['OK', ok]];
-                if (isTopChrome(el)) hints.push(['▲', 'Settings']);
+                if (isTopChrome(el)) hints.push(['▲', 'Configurações']);
                 var rail = item && ['input', 'quick-pick', 'quick-pick-add'].indexOf(item.kind) >= 0
                     ? $('inputs-row')
                     : (item && ['app', 'tvsettings', 'all'].indexOf(item.kind) >= 0 ? $('apps-row') : null);
-                if (shelfOverflows(rail)) hints.push(['◀▶', 'Browse']);
-                if (canRearrange(item)) hints.splice(1, 0, ['Hold OK', 'Options']);
+                if (shelfOverflows(rail)) hints.push(['◀▶', 'Navegar']);
+                if (canRearrange(item)) hints.splice(1, 0, ['Segurar OK', 'Opções']);
                 return hints;
             },
             rows: function () {
@@ -2530,7 +2452,7 @@
                 return true;
             },
             hints: function () {
-                return [['OK', 'Open'], ['Hold OK', 'Add to Home'], ['Back', 'Home']];
+                return [['OK', 'Abrir'], ['Segurar OK', 'Adicionar à Home'], ['Back', 'Início']];
             }
         });
 
@@ -2566,13 +2488,13 @@
             },
             hints: function () {
                 var back = window.SettingsCore && SettingsCore.backPair
-                    ? SettingsCore.backPair('Settings')
-                    : ['Back', 'Settings'];
+                    ? SettingsCore.backPair('Configurações')
+                    : ['Back', 'Configurações'];
                 var log = $('lab-log');
                 if (log && log.classList.contains('focused')) {
-                    return [['▲▼', 'Scroll'], ['◀', 'Actions'], back];
+                    return [['▲▼', 'Rolar'], ['◀', 'Ações'], back];
                 }
-                return [['OK', 'Run'], ['▶', 'Log'], ['◀', 'Back'], back];
+                return [['OK', 'Executar'], ['▶', 'Log'], ['◀', 'Voltar'], back];
             }
         });
     }

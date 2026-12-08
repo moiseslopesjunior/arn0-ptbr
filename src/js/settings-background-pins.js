@@ -20,7 +20,7 @@
     function confirmDanger(title, confirmLabel, onConfirm, opts) {
         opts = opts || {};
         var rows = [
-            { label: 'Cancel', kind: 'action', current: true, run: opts.onBack },
+            { label: 'Cancelar', kind: 'action', current: true, run: opts.onBack },
             { label: confirmLabel, kind: 'danger', run: onConfirm }
         ];
         var menuOpts = {};
@@ -47,24 +47,24 @@
         if (!window.Wallpaper || !Wallpaper.removePin) return;
         UI.busy(Wallpaper.removePin(key)).then(function (ok) {
             if (!ok) {
-                UI.toast('Could not remove');
+                UI.toast('Não foi possível remover');
                 return;
             }
             var sum = pinStorageLabel();
-            UI.toast(sum ? 'Removed · ' + sum : 'Removed');
+            UI.toast(sum ? 'Removida · ' + sum : 'Removida');
             afterPinChange(Prefs.get().wallpaper.photo);
         }, function () {
-            UI.toast('Could not remove');
+            UI.toast('Não foi possível remover');
         });
     }
 
     function hideOneBundled(key) {
         if (!window.Wallpaper || !Wallpaper.hideBundled) return;
         if (!Wallpaper.hideBundled(key)) {
-            UI.toast('Keep at least one photo');
+            UI.toast('Mantenha pelo menos uma foto');
             return;
         }
-        UI.toast('Hidden from Photo / Rotate');
+        UI.toast('Oculta de Foto / Rotação');
         afterPinChange(Prefs.get().wallpaper.photo);
         if (typeof SettingsCore.renderAtmosphere === 'function') SettingsCore.renderAtmosphere();
     }
@@ -73,18 +73,18 @@
         if (!window.Wallpaper || !Wallpaper.restoreBundled) return;
         var n = Wallpaper.hiddenBundledCount ? Wallpaper.hiddenBundledCount() : 0;
         if (!n) {
-            UI.toast('No hidden bundled photos');
+            UI.toast('Nenhuma foto inclusa oculta');
             return;
         }
         // Restore is not destructive, but still Cancel-first like other confirms.
-        UI.menu('Restore ' + n + ' bundled photo' + (n === 1 ? '' : 's') + '?', [
-            { label: 'Cancel', kind: 'action', current: true },
+        UI.menu('Restaurar ' + n + ' foto inclusa' + (n === 1 ? '' : 's') + '?', [
+            { label: 'Cancelar', kind: 'action', current: true },
             {
-                label: 'Restore',
+                label: 'Restaurar',
                 kind: 'action',
                 run: function () {
                     Wallpaper.restoreBundled();
-                    UI.toast('Bundled photos restored');
+                    UI.toast('Fotos inclusas restauradas');
                     afterPinChange(Prefs.get().wallpaper.photo);
                     if (typeof SettingsCore.renderAtmosphere === 'function') SettingsCore.renderAtmosphere();
                 }
@@ -94,28 +94,28 @@
 
     function confirmRemovePin(key, opts) {
         opts = opts || {};
-        confirmDanger('Remove this saved photo?', 'Remove', function () {
+        confirmDanger('Remover esta foto salva?', 'Remover', function () {
             removeOnePin(key);
         }, {
             onBack: opts.onBack,
-            detail: opts.detail || 'It will be deleted from Photos.'
+            detail: opts.detail || 'Ela será excluída de Fotos.'
         });
     }
 
     function confirmHideBundled(key, opts) {
         opts = opts || {};
-        confirmDanger('Hide this bundled photo?', 'Hide', function () {
+        confirmDanger('Ocultar esta foto inclusa?', 'Ocultar', function () {
             hideOneBundled(key);
         }, {
             onBack: opts.onBack,
-            detail: opts.detail || 'You can restore hidden bundled photos later.'
+            detail: opts.detail || 'Você pode restaurar as fotos inclusas ocultas depois.'
         });
     }
 
     function confirmDiscardTemp(entry, opts) {
         opts = opts || {};
         var key = entry && entry.key;
-        confirmDanger('Discard temporary photo?', 'Discard', function () {
+        confirmDanger('Descartar foto temporária?', 'Descartar', function () {
             if (Wallpaper.clearTempPhoto) Wallpaper.clearTempPhoto();
             var next = Prefs.get().wallpaper.photo;
             if (key && next === key) {
@@ -127,11 +127,11 @@
                 Prefs.save();
                 Wallpaper.apply();
             }
-            UI.toast('Discarded');
+            UI.toast('Descartada');
             afterPinChange(Prefs.get().wallpaper.photo);
         }, {
             onBack: opts.onBack,
-            detail: opts.detail || 'It will not be saved to Photos.'
+            detail: opts.detail || 'Ela não será salva em Fotos.'
         });
     }
 
@@ -151,20 +151,20 @@
 
     function useLiveNow(entry) {
         if (!Wallpaper.useTemporary) {
-            UI.toast('Could not use photo');
+            UI.toast('Não foi possível usar a foto');
             return;
         }
         UI.busy(Wallpaper.useTemporary(entry)).then(function (fit) {
             if (!fit || !fit.ok) {
                 UI.toast((Wallpaper.homeFitMessage && Wallpaper.homeFitMessage(fit && fit.reason)) ||
-                    'Could not use photo');
+                    'Não foi possível usar a foto');
                 return;
             }
             bgState.keepLivePicker = true;
-            UI.toast('Using now (not saved)');
+            UI.toast('Usando agora (não salva)');
             afterPinChange(entry.key);
         }, function () {
-            UI.toast('Could not use photo');
+            UI.toast('Não foi possível usar a foto');
         });
     }
 
@@ -173,65 +173,65 @@
             bgState.keepLivePicker = true;
             var sum = pinStorageLabel();
             UI.toast(ok
-                ? ('Saved permanently' + (sum ? ' · ' + sum : ''))
-                : 'Saved (online only)');
+                ? ('Salva permanentemente' + (sum ? ' · ' + sum : ''))
+                : 'Salva (somente online)');
             afterPinChange(entry.key);
         }, function (err) {
             UI.toast((err && err.homeFit && Wallpaper.homeFitMessage &&
                 Wallpaper.homeFitMessage(err.homeFit.reason)) ||
                 (err && err.message) ||
-                'Could not save');
+                'Não foi possível salvar');
         });
     }
 
     function livePhotoMenu(entry) {
         if (!entry) {
-            UI.toast('Could not use photo');
+            UI.toast('Não foi possível usar a foto');
             return;
         }
         if (isPinnedKey(entry.key)) {
             var reopen = function () { livePhotoMenu(entry); };
-            UI.menu(entry.title || 'Saved photo', [
+            UI.menu(entry.title || 'Foto salva', [
                 {
-                    label: 'Use',
+                    label: 'Usar',
                     kind: 'action',
                     run: function () { usePhotoKey(entry.key); }
                 },
                 {
-                    label: 'Remove save',
+                    label: 'Remover salvamento',
                     kind: 'danger',
                     run: function () {
                         // ◀ returns here; Back cancels the whole menu stack.
                         confirmRemovePin(entry.key, { onBack: reopen });
                     }
                 },
-                { label: 'Cancel', kind: 'action' }
+                { label: 'Cancelar', kind: 'action' }
             ]);
             return;
         }
-        UI.menu(entry.title || 'Photo', [
+        UI.menu(entry.title || 'Foto', [
             {
-                label: 'Use now',
+                label: 'Usar agora',
                 kind: 'action',
                 run: function () { useLiveNow(entry); }
             },
             {
-                label: 'Save permanently',
+                label: 'Salvar permanentemente',
                 kind: 'action',
                 run: function () { saveLivePermanent(entry); }
             },
-            { label: 'Cancel', kind: 'action' }
+            { label: 'Cancelar', kind: 'action' }
         ]);
     }
 
     function clearSavedPins() {
         var pins = (Wallpaper.pinsList && Wallpaper.pinsList()) || [];
         if (!pins.length) {
-            UI.toast('No saved pins');
+            UI.toast('Nenhum pin salvo');
             return;
         }
         var size = pinStorageLabel();
-        confirmDanger('Clear all saved pins?', 'Clear pins', function () {
+        confirmDanger('Limpar todos os pins salvos?', 'Limpar pins', function () {
             UI.busy(Wallpaper.clearPins()).then(function () {
                 var p = Prefs.get().wallpaper;
                 var visible = (Wallpaper.bundledVisible && Wallpaper.bundledVisible()) ||
@@ -243,7 +243,7 @@
                 }
                 bgState.gridMode = '';
                 bgState.photosKeys = {};
-                UI.toast('Saved pins cleared');
+                UI.toast('Pins salvos limpos');
                 // Atmosphere list label + Background storage note both bake size at render.
                 if (typeof SettingsCore.renderAtmosphere === 'function') SettingsCore.renderAtmosphere();
                 if ($('bg-settings') && !$('bg-settings').classList.contains('hidden')) {
@@ -258,8 +258,8 @@
             });
         }, {
             detail: size
-                ? 'Deletes every permanently saved photo (' + size + ').'
-                : 'Deletes every permanently saved photo.'
+                ? 'Exclui toda foto salva permanentemente (' + size + ').'
+                : 'Exclui toda foto salva permanentemente.'
         });
     }
 

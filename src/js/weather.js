@@ -38,6 +38,10 @@
     }
 
     var LABELS = {
+        'pt-BR': {
+            clear: 'Limpo', cloudy: 'Nublado', fog: 'Nevoeiro', drizzle: 'Garoa',
+            rain: 'Chuva', showers: 'Pancadas', snow: 'Neve', storm: 'Tempestade'
+        },
         'en-GB': {
             clear: 'Clear', cloudy: 'Cloudy', fog: 'Fog', drizzle: 'Drizzle',
             rain: 'Rain', showers: 'Showers', snow: 'Snow', storm: 'Thunderstorm'
@@ -273,7 +277,7 @@
             place: 'custom',
             latitude: lat,
             longitude: lon,
-            label: label || 'Custom',
+            label: label || 'Personalizado',
             timezone: typeof timezone === 'string' && timezone ? timezone : null
         };
     }
@@ -314,7 +318,7 @@
     function placeLabel() {
         var p = prefsWeather();
         if (p.place !== 'custom' && p.place !== 'auto') return '';
-        return p.label || (p.place === 'auto' ? '' : 'Custom');
+        return p.label || (p.place === 'auto' ? '' : 'Personalizado');
     }
 
     function dayLabel(iso, locale) {
@@ -457,10 +461,10 @@
 
     function summary() {
         var p = prefsWeather();
-        if (p.place === 'off') return 'Off';
-        if (p.place === 'auto' && !configured()) return 'Automatic…';
-        if (!configured()) return 'Off';
-        var where = p.place === 'auto' ? ('Auto · ' + (placeLabel() || 'located')) : placeLabel();
+        if (p.place === 'off') return 'Desligado';
+        if (p.place === 'auto' && !configured()) return 'Automático…';
+        if (!configured()) return 'Desligado';
+        var where = p.place === 'auto' ? ('Auto · ' + (placeLabel() || 'localizado')) : placeLabel();
         return where + ' · ' + (p.unit === 'fahrenheit' ? '°F' : '°C');
     }
 
@@ -488,10 +492,10 @@
         onUpdate: function (fn) { listeners.push(fn); },
         actions: function () {
             return [{
-                label: 'Weather: fetch now and log the reading',
+                label: 'Clima: buscar agora e registrar a leitura no log',
                 run: function () {
                     if (!configured()) {
-                        UI.toast('Weather is off — pick a place in Settings');
+                        UI.toast('Clima desligado — escolha um local nas Configurações');
                         return;
                     }
                     DevLog.log('Weather: requesting ' + url());
@@ -504,9 +508,9 @@
                         UI.busyHide();
                         if (ok) {
                             DevLog.log('Weather: ' + JSON.stringify(reading));
-                            UI.toast('Weather updated');
+                            UI.toast('Clima atualizado');
                         } else {
-                            UI.toast('Weather fetch failed');
+                            UI.toast('Falha ao buscar o clima');
                         }
                     };
                     var once = function () {

@@ -3,7 +3,7 @@
  * on Home.
  *
  * Remote (legend on-screen):
- *   Up/Down  Live source among all configured providers (+ Mix when 2+)
+ *   Up/Down  Live source among the configured providers
  *   Right    next photo (Rotate / Live)
  *   Left     next music track
  *   OK       play / pause music
@@ -49,9 +49,9 @@
         { key: '10m', label: '10 min', ms: 10 * 60 * 1000 },
         { key: '15m', label: '15 min', ms: 15 * 60 * 1000 },
         { key: '30m', label: '30 min', ms: 30 * 60 * 1000 },
-        { key: '1h', label: '1 hour', ms: 60 * 60 * 1000 },
-        { key: '2h', label: '2 hours', ms: 2 * 60 * 60 * 1000 },
-        { key: 'never', label: 'Never', ms: 0 }
+        { key: '1h', label: '1 hora', ms: 60 * 60 * 1000 },
+        { key: '2h', label: '2 horas', ms: 2 * 60 * 60 * 1000 },
+        { key: 'never', label: 'Nunca', ms: 0 }
     ];
 
     // Caption / music / legend idle fade (clock stays).
@@ -60,7 +60,7 @@
         { key: '20s', label: '20 s', ms: 20 * 1000 },
         { key: '30s', label: '30 s', ms: 30 * 1000 },
         { key: '1m', label: '1 min', ms: 60 * 1000 },
-        { key: 'never', label: 'Never', ms: 0 }
+        { key: 'never', label: 'Nunca', ms: 0 }
     ];
 
     // Photo / music peeks while chrome is off — short flash, capped by Hide text.
@@ -75,9 +75,9 @@
     var VIEW_W = PanMath.VIEW_W;
     var VIEW_H = PanMath.VIEW_H;
     var PAN_SPEEDS = [
-        { key: 'slow', label: 'Slow', factor: 1.7 },
+        { key: 'slow', label: 'Lento', factor: 1.7 },
         { key: 'normal', label: 'Normal', factor: 1 },
-        { key: 'fast', label: 'Fast', factor: 0.5 }
+        { key: 'fast', label: 'Rápido', factor: 0.5 }
     ];
     // Portrait zoom legs run slower than landscape pan (factor > 1).
     var ZOOM_LEG_FACTOR = 1.6;
@@ -121,7 +121,7 @@
     function durationLabel(ms) {
         if (ms % (60 * 60 * 1000) === 0) {
             var hours = ms / (60 * 60 * 1000);
-            return hours + (hours === 1 ? ' hour' : ' hours');
+            return hours + (hours === 1 ? ' hora' : ' horas');
         }
         if (ms % (60 * 1000) === 0) return (ms / (60 * 1000)) + ' min';
         return Math.round(ms / 1000) + ' s';
@@ -184,7 +184,7 @@
         return p.mode === 'rotate' && Wallpaper.list().length > 1;
     }
 
-    // Active catalog only (live pool or bundled rotate) — never sneak in shipped stills during Live/Mix.
+    // Active catalog only (live pool or bundled rotate) — never sneak in shipped stills during Live.
     function playlist() {
         return Wallpaper.list();
     }
@@ -694,9 +694,9 @@
         return provider || detail;
     }
 
-    // Prefer the photo’s own source (Bing / NASA / …) so Mix captions are not “Mix - …”.
+    // Prefer the photo’s own source (Immich / Photos) for the caption.
     function captionProvider(w) {
-        if (w && w.source && w.source !== 'mix') return sourceLabel(w.source);
+        if (w && w.source) return sourceLabel(w.source);
         return pictureMenuLabel();
     }
 
@@ -760,7 +760,7 @@
                 detail = song.title || '';
                 if (song.artist) detail = detail ? (detail + ' · ' + song.artist) : song.artist;
             } else {
-                detail = 'Not playing';
+                detail = 'Nada tocando';
             }
             var line = metaLine(provider, detail);
             var sig = 'play:' + line + (dark ? '|dark' : '');
@@ -808,10 +808,10 @@
         var el = $('ss-legend');
         if (!el) return;
         var parts = [];
-        if (canAdvance()) parts.push(legendItem('←→', 'Photo', 'Pictures'));
-        if (musicReady()) parts.push(legendItem('↑↓', 'Track', 'Music'));
-        parts.push(legendItem('OK', 'Pause', 'Menu'));
-        parts.push(legendItem('Back', 'Exit'));
+        if (canAdvance()) parts.push(legendItem('←→', 'Foto', 'Fotos'));
+        if (musicReady()) parts.push(legendItem('↑↓', 'Faixa', 'Música'));
+        parts.push(legendItem('OK', 'Pausar', 'Menu'));
+        parts.push(legendItem('Back', 'Sair'));
         el.innerHTML = parts.join('');
         el.classList.toggle('hidden', !parts.length);
         var shortcuts = $('ss-shortcuts');
@@ -855,7 +855,7 @@
             nextPhotoAt = now + photoEvery().ms;
             if (open && !dark) resumePan();
         }
-        UI.toast(paused ? 'Paused' : 'Playing');
+        UI.toast(paused ? 'Pausado' : 'Reproduzindo');
         DevLog.log('Screen saver ' + (paused ? 'paused' : 'resumed'));
     }
 
@@ -895,7 +895,7 @@
     }
 
     function prevPhoto() {
-        if (!stepPhoto(-1)) UI.toast('No earlier picture');
+        if (!stepPhoto(-1)) UI.toast('Nenhuma foto anterior');
     }
 
     function stepForward() {
@@ -956,7 +956,6 @@
     }
 
     function sourceLabel(key) {
-        if (key === 'mix') return 'Mix';
         return LiveWallpaper.providerLabelFor ? LiveWallpaper.providerLabelFor(key) : key;
     }
 
@@ -964,8 +963,8 @@
     function pictureMenuLabel() {
         var p = Prefs.get().wallpaper;
         if (p.mode === 'live') return sourceLabel(p.liveProvider || '');
-        if (p.mode === 'photo') return 'Photo';
-        if (p.mode === 'off') return 'Off';
+        if (p.mode === 'photo') return 'Foto';
+        if (p.mode === 'off') return 'Desligado';
         return '—';
     }
 
@@ -975,7 +974,7 @@
         p.mode = 'live';
         Prefs.save();
         if (!LiveWallpaper.selectLiveProvider(key)) {
-            UI.toast(sourceLabel(key) + ' is not set up');
+            UI.toast(sourceLabel(key) + ' não está configurado');
             return;
         }
         advancePhoto(true);
@@ -998,8 +997,8 @@
 
     // A list opened from a hold has nowhere to go back to, so its last row exits the menu.
     function backRow() {
-        if (menuParent) return { label: '‹ Back', sub: true, run: backMenu };
-        return { label: 'Exit', run: closeMenu };
+        if (menuParent) return { label: '‹ Voltar', sub: true, run: backMenu };
+        return { label: 'Sair', run: closeMenu };
     }
 
     function openSourceMenu() {
@@ -1026,15 +1025,15 @@
         if (p.source === 'radio') {
             var nav = Music.currentRadioNav();
             var hit = Music.radioNavOptions().filter(function (o) { return o.nav === nav; })[0];
-            return hit ? 'Radio · ' + hit.label : 'Radio';
+            return hit ? 'Rádio · ' + hit.label : 'Rádio';
         }
         if (p.source === 'playlist' && p.playlistId) return p.playlistName || 'Playlist';
-        return 'Navidrome · Random';
+        return 'Navidrome · Aleatório';
     }
 
     function menuList() {
         var items = [{
-            label: 'Picture source: ' + pictureMenuLabel(),
+            label: 'Fonte da foto: ' + pictureMenuLabel(),
             sub: true,
             run: openSourceMenu
         }];
@@ -1042,19 +1041,19 @@
             items.push(rotateRow());
         } else if (Prefs.get().wallpaper.mode === 'live') {
             items.push({
-                label: 'Keep this picture',
+                label: 'Manter esta foto',
                 run: function () {
                     var w = shownPhoto;
                     if (!w || !window.Wallpaper || !Wallpaper.pinLive) return;
                     Wallpaper.pinLive(w, true).then(function (ok) {
-                        UI.toast(ok ? 'Kept in saved pictures' : 'Could not save this picture');
+                        UI.toast(ok ? 'Mantida nas fotos salvas' : 'Não foi possível salvar esta foto');
                     });
                 }
             });
         }
         if (window.Music) {
             items.push({
-                label: 'Music source: ' + musicMenuLabel(),
+                label: 'Fonte de música: ' + musicMenuLabel(),
                 sub: true,
                 run: openMusicMenu
             });
@@ -1072,18 +1071,18 @@
 
     function rotateRow() {
         return {
-            label: 'Rotate: ' + (Prefs.get().wallpaper.rotateOn === true ? 'On' : 'Off'),
+            label: 'Girar: ' + (Prefs.get().wallpaper.rotateOn === true ? 'Ligado' : 'Desligado'),
             toggle: toggleRotate
         };
     }
 
     function favouriteRow() {
         return {
-            label: Music.isCurrentFavourite() ? 'Un-favorite station' : 'Favorite station',
+            label: Music.isCurrentFavourite() ? 'Remover estação dos favoritos' : 'Adicionar estação aos favoritos',
             run: function () {
                 var on = Music.favouriteCurrent();
-                UI.toast(on === null ? 'Not available for this station'
-                    : (on ? 'Added to favourites' : 'Removed from favourites'));
+                UI.toast(on === null ? 'Não disponível para esta estação'
+                    : (on ? 'Adicionada aos favoritos' : 'Removida dos favoritos'));
             }
         };
     }
@@ -1099,7 +1098,7 @@
             });
         });
         rows.push({
-            label: (p.source === 'random' ? '● ' : '   ') + 'Navidrome · Random',
+            label: (p.source === 'random' ? '● ' : '   ') + 'Navidrome · Aleatório',
             run: function () { Music.setSource('random'); }
         });
         if (p.playlistId) {
@@ -1423,14 +1422,14 @@
         if (advancing) return false;
         if (!(fromRemote ? canAdvance() : rotating())) return false;
         nextPhotoAt = Date.now() + photoEvery().ms;
-        // Live/Mix: always takeNext (timer and Right) so we never cycle shipped bundled stills.
+        // Live: always takeNext (timer and Right) so we never cycle shipped bundled stills.
         if (Prefs.get().wallpaper.mode === 'live' && window.LiveWallpaper) {
             advancing = true;
             LiveWallpaper.takeNext().then(function (w) {
                 advancing = false;
                 if (!open) return;
                 if (!w) {
-                    // playlist() is already scoped to the current Live focus (solo vs Mix).
+                    // playlist() is already scoped to the current Live focus.
                     var hist = playlist();
                     if (!hist.length) return;
                     var cur = photoAt(photoIndex);

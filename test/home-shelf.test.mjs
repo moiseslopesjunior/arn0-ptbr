@@ -24,14 +24,14 @@ test('existing console preferences survive the new shelf settings', function () 
 
 test('live provider shortcut artwork uses that provider cached pick', function () {
     var ctx = createLauncherSandbox();
-    ctx.LiveState.pickCatalog['nasa:today'] = {
-        key: 'nasa:today', source: 'nasa', thumb: 'https://images.example/nasa-thumb.jpg', file: 'https://images.example/nasa.jpg'
+    ctx.LiveState.pickCatalog['immich:today'] = {
+        key: 'immich:today', source: 'immich', thumb: 'https://images.example/immich-thumb.jpg', file: 'https://images.example/immich.jpg'
     };
-    ctx.LiveState.pickCatalog['bing:today'] = {
-        key: 'bing:today', source: 'bing', thumb: 'https://images.example/bing-thumb.jpg', file: 'https://images.example/bing.jpg'
+    ctx.LiveState.pickCatalog['immich:other'] = {
+        key: 'immich:other', source: 'immich', thumb: 'https://images.example/immich-other.jpg', file: 'https://images.example/immich-other.jpg'
     };
-    assert.equal(ctx.LiveWallpaper.providerPreview('nasa').key, 'nasa:today');
-    assert.equal(ctx.LiveWallpaper.providerPreview('bing').thumb, 'https://images.example/bing-thumb.jpg');
+    assert.equal(ctx.LiveWallpaper.providerPreview('immich').key, 'immich:today');
+    assert.equal(ctx.LiveWallpaper.providerPreview('immich').thumb, 'https://images.example/immich-thumb.jpg');
 });
 
 test('quick shelf choices load and ignore unsupported shortcut kinds', function () {
@@ -41,10 +41,10 @@ test('quick shelf choices load and ignore unsupported shortcut kinds', function 
             quickRows: 2,
             quickPicks: [
                 { type: 'app', id: 'netflix', label: 'Netflix' },
-                { type: 'radio', id: 'jazz', label: 'Jazz' },
+                { type: 'radio', id: 'custom:1', label: 'My stream' },
                 { type: 'radio-list', id: 'yourlist', label: 'Your list' },
                 { type: 'soma', id: 'groove-salad', label: 'SomaFM · Groove Salad' },
-                { type: 'live-provider', provider: 'bing', label: 'Live · Bing' },
+                { type: 'live-provider', provider: 'immich', label: 'Live · Immich' },
                 { type: 'console', hdmi: 2, label: 'PlayStation' },
                 { type: 'screensaver', label: 'Screen saver' },
                 { type: 'samsung-home', label: 'Samsung Home' },
@@ -55,6 +55,7 @@ test('quick shelf choices load and ignore unsupported shortcut kinds', function 
     var prefs = ctx.Prefs.get();
     assert.equal(prefs.shelfMode, 'quick');
     assert.equal(prefs.quickRows, 2);
+    // 'soma' shortcuts are dropped: the SomaFM provider was removed.
     assert.deepEqual(Array.from(prefs.quickPicks, function (item) { return item.type; }),
-        ['app', 'radio', 'radio-list', 'soma', 'live-provider', 'console', 'screensaver', 'samsung-home']);
+        ['app', 'radio', 'radio-list', 'live-provider', 'console', 'screensaver', 'samsung-home']);
 });

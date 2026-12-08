@@ -20,12 +20,9 @@ window.LAUNCHER_LOCAL = {
     // },
 
     // Live wallpapers (metadata cache only; photos fetched on demand into a planned queue).
-    // Provider in Settings → Background (bing | nasa | wikimedia | wallhaven | unsplash | immich | mix).
-    // liveWallpaper: { market: 'en-GB', unsplashAccessKey: 'YOUR_ACCESS_KEY' },
+    // Provider in Settings → Background (immich | photos).
     // Immich album (share link from Immich → Sharing → Shared links):
-    // liveWallpaper: { market: 'en-GB', immichLink: 'https://host/share/KEY' },
-    // Unsplash collection (optional; empty = popular photos):
-    // liveWallpaper: { market: 'en-GB', unsplashCollection: 'COLLECTION_ID' },
+    // liveWallpaper: { immichLink: 'https://host/share/KEY' },
 
     // Optional first-run Background prefs (overridden once you save Settings on the TV):
     // wallpaper: { mode: 'live', liveProvider: 'immich', interval: '30s', random: true },

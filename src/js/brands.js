@@ -58,20 +58,20 @@ window.findBrand = function (keyOrApp) {
 
 /* Optional console tile colour override (prefs.inputs[].color). Empty key = brand default. */
 window.CONSOLE_COLORS = [
-    { key: '', label: 'Default' },
-    { key: 'slate', label: 'Slate', bg: 'linear-gradient(135deg,#1e293b,#475569)' },
-    { key: 'blue', label: 'Blue', bg: 'linear-gradient(135deg,#0a2a6e,#1d6feb)' },
-    { key: 'cyan', label: 'Cyan', bg: 'linear-gradient(135deg,#0c4a6e,#06b6d4)' },
-    { key: 'teal', label: 'Teal', bg: 'linear-gradient(135deg,#134e4a,#14b8a6)' },
-    { key: 'green', label: 'Green', bg: 'linear-gradient(135deg,#0a3a0a,#22c55e)' },
-    { key: 'lime', label: 'Lime', bg: 'linear-gradient(135deg,#3f6212,#84cc16)' },
-    { key: 'amber', label: 'Amber', bg: 'linear-gradient(135deg,#78350f,#f59e0b)' },
-    { key: 'orange', label: 'Orange', bg: 'linear-gradient(135deg,#7c2d12,#f97316)' },
-    { key: 'red', label: 'Red', bg: 'linear-gradient(135deg,#7f1d1d,#ef4444)' },
-    { key: 'pink', label: 'Pink', bg: 'linear-gradient(135deg,#831843,#ec4899)' },
-    { key: 'purple', label: 'Purple', bg: 'linear-gradient(135deg,#4c1d95,#a855f7)' },
-    { key: 'indigo', label: 'Indigo', bg: 'linear-gradient(135deg,#312e81,#6366f1)' },
-    { key: 'black', label: 'Black', bg: 'linear-gradient(135deg,#0a0a0a,#262626)' }
+    { key: '', label: 'Padrão' },
+    { key: 'slate', label: 'Ardósia', bg: 'linear-gradient(135deg,#1e293b,#475569)' },
+    { key: 'blue', label: 'Azul', bg: 'linear-gradient(135deg,#0a2a6e,#1d6feb)' },
+    { key: 'cyan', label: 'Ciano', bg: 'linear-gradient(135deg,#0c4a6e,#06b6d4)' },
+    { key: 'teal', label: 'Verde-azulado', bg: 'linear-gradient(135deg,#134e4a,#14b8a6)' },
+    { key: 'green', label: 'Verde', bg: 'linear-gradient(135deg,#0a3a0a,#22c55e)' },
+    { key: 'lime', label: 'Lima', bg: 'linear-gradient(135deg,#3f6212,#84cc16)' },
+    { key: 'amber', label: 'Âmbar', bg: 'linear-gradient(135deg,#78350f,#f59e0b)' },
+    { key: 'orange', label: 'Laranja', bg: 'linear-gradient(135deg,#7c2d12,#f97316)' },
+    { key: 'red', label: 'Vermelho', bg: 'linear-gradient(135deg,#7f1d1d,#ef4444)' },
+    { key: 'pink', label: 'Rosa', bg: 'linear-gradient(135deg,#831843,#ec4899)' },
+    { key: 'purple', label: 'Roxo', bg: 'linear-gradient(135deg,#4c1d95,#a855f7)' },
+    { key: 'indigo', label: 'Índigo', bg: 'linear-gradient(135deg,#312e81,#6366f1)' },
+    { key: 'black', label: 'Preto', bg: 'linear-gradient(135deg,#0a0a0a,#262626)' }
 ];
 
 window.findConsoleColor = function (key) {

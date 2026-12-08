@@ -21,12 +21,12 @@
         { key: 'chromecast', label: 'Chromecast' },
         { key: 'raspberrypi', label: 'Raspberry Pi' },
         { key: 'pc', label: 'PC' },
-        { key: '', label: 'None' }
+        { key: '', label: 'Nenhum' }
     ];
 
     var METHODS = [
-        { key: 'switch+viewer', label: 'TV input', hint: 'Game Mode works' },
-        { key: 'inapp', label: 'Inside the launcher', hint: 'Back returns here' }
+        { key: 'switch+viewer', label: 'Entrada da TV', hint: 'Modo Game funciona' },
+        { key: 'inapp', label: 'Dentro do launcher', hint: 'Voltar retorna aqui' }
     ];
 
     function methodOf(input) {
@@ -113,13 +113,13 @@
         // Compact table for settings, then action rows underneath.
         var options = [
             {
-                label: 'HDMI port',
-                value: 'HDMI ' + c.hdmi + (status[c.hdmi] ? ' · on' : ''),
+                label: 'Porta HDMI',
+                value: 'HDMI ' + c.hdmi + (status[c.hdmi] ? ' · ligado' : ''),
                 run: function () {
-                    sub('HDMI port', [1, 2, 3, 4].map(function (n) {
+                    sub('Porta HDMI', [1, 2, 3, 4].map(function (n) {
                         return {
                             label: 'HDMI ' + n,
-                            value: status[n] ? 'Connected' : '',
+                            value: status[n] ? 'Conectado' : '',
                             checked: n === c.hdmi,
                             run: function () {
                                 edit(function (l) { l[i].hdmi = n; });
@@ -147,10 +147,10 @@
                 }
             },
             {
-                label: 'Color',
+                label: 'Cor',
                 value: colorOf(c).label,
                 run: function () {
-                    sub('Color', CONSOLE_COLORS.map(function (color) {
+                    sub('Cor', CONSOLE_COLORS.map(function (color) {
                         return {
                             label: color.label,
                             checked: color.key === (c.color || ''),
@@ -167,10 +167,10 @@
                 }
             },
             {
-                label: 'Opens',
+                label: 'Abrir',
                 value: methodOf(c).label,
                 run: function () {
-                    sub('Opens', METHODS.map(function (m) {
+                    sub('Abrir', METHODS.map(function (m) {
                         return {
                             label: m.label,
                             value: m.hint,
@@ -184,7 +184,7 @@
                 }
             },
             {
-                label: 'Rename',
+                label: 'Renomear',
                 kind: 'action',
                 run: function () {
                     SettingsCore.rename(c.label, function (name) {
@@ -196,11 +196,11 @@
                             if (key) l[i].brand = key;
                         });
                         reopen();
-                    }, { maxLength: window.CONSOLE_NAME_MAX || 16, title: 'Console name' });
+                    }, { maxLength: window.CONSOLE_NAME_MAX || 16, title: 'Nome da entrada' });
                 }
             },
             {
-                label: c.hidden ? 'Show on Home' : 'Hide from Home',
+                label: c.hidden ? 'Mostrar na Home' : 'Ocultar da Home',
                 kind: 'action',
                 run: function () {
                     edit(function (l) { l[i].hidden = !c.hidden; });
@@ -209,13 +209,13 @@
                 }
             },
             {
-                label: 'Remove',
+                label: 'Remover',
                 kind: 'danger',
                 run: function () {
-                    sub('Remove ' + c.label + '?', [
-                        { label: 'Cancel', kind: 'action', current: true, run: reopen },
+                    sub('Remover ' + c.label + '?', [
+                        { label: 'Cancelar', kind: 'action', current: true, run: reopen },
                         {
-                            label: 'Remove',
+                            label: 'Remover',
                             kind: 'danger',
                             run: function () {
                                 edit(function (l) { l.splice(i, 1); });
@@ -224,7 +224,7 @@
                     ]);
                 }
             },
-            { label: 'Cancel', kind: 'action' }
+            { label: 'Cancelar', kind: 'action' }
         ];
         UI.menu(c.label, options);
     }
@@ -238,10 +238,10 @@
 
         function create(port) {
             editInputs(function (l) {
-                l.push({ hdmi: port, label: 'Console', brand: 'hdmi' + port });
+                l.push({ hdmi: port, label: 'Entrada', brand: 'hdmi' + port });
             });
             var index = Home.inputs().length - 1;
-            SettingsCore.rename('Console', function (name) {
+            SettingsCore.rename('Entrada', function (name) {
                 editInputs(function (l) {
                     if (!l[index]) return;
                     var label = (name || ('HDMI ' + port)).slice(0, window.CONSOLE_NAME_MAX || 16);
@@ -250,20 +250,20 @@
                     if (key) l[index].brand = key;
                 });
                 if (onDone) onDone(index);
-            }, { maxLength: window.CONSOLE_NAME_MAX || 16, title: 'Console name' });
+            }, { maxLength: window.CONSOLE_NAME_MAX || 16, title: 'Nome da entrada' });
         }
 
         if (ports.length === 1) {
             create(ports[0]);
             return;
         }
-        UI.menu('HDMI port', ports.map(function (n) {
+        UI.menu('Porta HDMI', ports.map(function (n) {
             return {
                 label: 'HDMI ' + n,
-                value: status[n] ? 'Connected' : '',
+                value: status[n] ? 'Conectado' : '',
                 run: function () { create(n); }
             };
-        }).concat([{ label: 'Cancel', kind: 'action' }]));
+        }).concat([{ label: 'Cancelar', kind: 'action' }]));
     }
 
     window.SettingsConsoles = {

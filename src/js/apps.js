@@ -60,7 +60,7 @@
             kind: 'tvsettings',
             id: 'arn0:tvsettings',
             action: 'tvsettings',
-            label: entry.label || 'TV Settings',
+            label: entry.label || 'Config. TV',
             brand: brand,
             iconPath: ''
         };

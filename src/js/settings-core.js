@@ -10,16 +10,16 @@
     var THUMB_COLS = 6;
 
     var BACK_TITLES = {
-        settings: 'Settings',
-        'settings-home': 'Home screen',
-        'settings-atmosphere': 'Atmosphere',
+        settings: 'Configurações',
+        'settings-home': 'Tela inicial',
+        'settings-atmosphere': 'Atmosfera',
         'settings-samsung': 'Samsung',
-        advanced: 'Advanced',
-        home: 'Home',
-        'music-settings': 'Music',
-        'music-pick': 'Music',
-        help: 'Help',
-        'console-manage': 'Consoles'
+        advanced: 'Avançado',
+        home: 'Início',
+        'music-settings': 'Música',
+        'music-pick': 'Música',
+        help: 'Ajuda',
+        'console-manage': 'Entradas'
     };
 
     function chip(label, on, item) {
@@ -69,11 +69,11 @@
     function backHint(fallback) {
         var from = UI.from && UI.from();
         if (from && BACK_TITLES[from]) return BACK_TITLES[from];
-        return fallback || 'Settings';
+        return fallback || 'Configurações';
     }
 
     function backPair(fallback) {
-        return ['Back', backHint(fallback)];
+        return ['Voltar', backHint(fallback)];
     }
 
     // ---------- Generic list pages
@@ -212,10 +212,10 @@
     // okLabel: string, or function () → string for focus-dependent OK text.
     function chipDetailHints(okLabel) {
         return function () {
-            var ok = typeof okLabel === 'function' ? okLabel() : (okLabel || 'Select');
+            var ok = typeof okLabel === 'function' ? okLabel() : (okLabel || 'Selecionar');
             var hints = [['OK', ok]];
-            if (!focusedIsThumb() && UI.atRowStart && UI.atRowStart()) hints.push(['◀', 'Back']);
-            else hints.push(['◀ ▶', 'Move']);
+            if (!focusedIsThumb() && UI.atRowStart && UI.atRowStart()) hints.push(['◀', 'Voltar']);
+            else hints.push(['◀ ▶', 'Mover']);
             hints.push(backPair());
             return hints;
         };
@@ -223,9 +223,9 @@
 
     function customDuration(title, currentMs, spec, done) {
         var allUnits = [
-            { key: 'seconds', label: 'Seconds', ms: 1000 },
-            { key: 'minutes', label: 'Minutes', ms: 60 * 1000 },
-            { key: 'hours', label: 'Hours', ms: 60 * 60 * 1000 }
+            { key: 'seconds', label: 'Segundos', ms: 1000 },
+            { key: 'minutes', label: 'Minutos', ms: 60 * 1000 },
+            { key: 'hours', label: 'Horas', ms: 60 * 60 * 1000 }
         ];
         var allowed = spec.units || allUnits.map(function (unit) { return unit.key; });
         var units = allUnits.filter(function (unit) {
@@ -242,7 +242,7 @@
             }
         }
         if (!selectedUnit) selectedUnit = units[0];
-        UI.menu('Custom ' + title, units.map(function (unit) {
+        UI.menu('Personalizado ' + title, units.map(function (unit) {
             return {
                 label: unit.label,
                 current: unit.key === selectedUnit.key,
@@ -254,17 +254,17 @@
                     window.SettingsCore.rename(String(initial), function (value) {
                         var amount = /^\d+$/.test(value) ? Number(value) : 0;
                         if (amount < min || amount > max) {
-                            UI.toast('Enter ' + min + ' to ' + max + ' ' + unit.label.toLowerCase());
+                            UI.toast('Digite ' + min + ' a ' + max + ' ' + unit.label.toLowerCase());
                             return;
                         }
                         done(amount * unit.ms);
                     }, {
-                        title: 'Custom ' + title.toLowerCase() + ' (' + unit.label.toLowerCase() + ')',
+                        title: 'Personalizado ' + title.toLowerCase() + ' (' + unit.label.toLowerCase() + ')',
                         maxLength: 5
                     });
                 }
             };
-        }), { detail: 'Choose a unit' });
+        }), { detail: 'Escolha uma unidade' });
     }
 
     /*
@@ -273,7 +273,7 @@
      */
     function registerChipPage(name, opts) {
         var body = opts.body;
-        var hints = opts.hints || chipDetailHints(opts.okLabel || 'Select');
+        var hints = opts.hints || chipDetailHints(opts.okLabel || 'Selecionar');
         UI.register(name, {
             el: opts.el,
             wrap: true,

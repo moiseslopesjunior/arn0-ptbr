@@ -16,59 +16,59 @@
     function appearanceBlocks() {
         var clock = [
             {
-                title: 'Clock',
+                title: 'Relógio',
                 key: 'clock',
-                options: [['24h', '24-hour'], ['12h', '12-hour']]
+                options: [['24h', '24 horas'], ['12h', '12 horas']]
             },
             {
-                title: 'Date',
+                title: 'Data',
                 key: 'showDate',
-                note: 'Shows under the clock on Home and the screen saver.',
-                options: [[true, 'Show'], [false, 'Hide']]
+                note: 'Exibida sob o relógio na Home e no protetor de tela.',
+                options: [[true, 'Mostrar'], [false, 'Ocultar']]
             },
             {
-                title: 'Date language',
+                title: 'Idioma da data',
                 key: 'locale',
-                note: 'Weekday and month wording for the date line.',
+                note: 'Texto do dia da semana e do mês na linha da data.',
                 options: Appearance.LOCALES.map(function (l) { return [l.key, l.label]; })
             }
         ];
         var look = [
             {
-                title: 'Font',
+                title: 'Fonte',
                 key: 'font',
-                note: 'UI typeface on Home and in Settings.',
+                note: 'Tipografia da interface na Home e nas Configurações.',
                 options: Appearance.FONTS.map(function (f) { return [f.key, f.label, f.family]; })
             },
             {
-                title: 'App names',
+                title: 'Nomes dos apps',
                 key: 'names',
-                note: 'Labels under Home app and console tiles.',
-                options: [['always', 'Always'], ['focused', 'When selected'], ['never', 'Never']]
+                note: 'Rótulos sob os apps e as entradas na Home.',
+                options: [['always', 'Sempre'], ['focused', 'Ao selecionar'], ['never', 'Nunca']]
             },
             {
-                title: 'Focus',
+                title: 'Foco',
                 key: 'focus',
-                note: 'Home tiles only. Settings and menus keep a fixed simple highlight.',
-                options: [['both', 'Both'], ['scale', 'Scale'], ['ring', 'Ring']]
+                note: 'Somente nos blocos da Home. Configurações e menus mantêm um destaque simples fixo.',
+                options: [['both', 'Ambos'], ['scale', 'Escala'], ['ring', 'Anel']]
             },
             {
-                title: 'Tiles',
+                title: 'Blocos',
                 key: 'tiles',
-                note: 'Comfortable is larger. Compact fits more across the row.',
-                options: [['comfortable', 'Comfortable'], ['compact', 'Compact']]
+                note: 'Confortável é maior. Compacto cabe mais na linha.',
+                options: [['comfortable', 'Confortável'], ['compact', 'Compacto']]
             },
             {
-                title: 'Home rows',
+                title: 'Linhas da Home',
                 key: 'homeRows',
-                note: 'Two rows needs Compact tiles (Comfortable stays one row).',
-                options: [[1, 'One'], [2, 'Two']]
+                note: 'Duas linhas exigem blocos Compactos (Confortável mantém uma linha).',
+                options: [[1, 'Uma'], [2, 'Duas']]
             },
             {
-                title: 'System stats',
+                title: 'Estatísticas do sistema',
                 key: 'showSystem',
-                note: 'A single plain text line in the top-right corner of Home: CPU, memory, and storage.',
-                options: [[true, 'Show'], [false, 'Hide']]
+                note: 'Uma única linha de texto simples no canto superior direito da Home: CPU, memória e armazenamento.',
+                options: [[true, 'Mostrar'], [false, 'Ocultar']]
             }
         ];
         if (appearanceSection === 'look') return look;
@@ -77,7 +77,7 @@
 
     function setAppearanceTitle() {
         var h = $('appearance') && $('appearance').querySelector('.page-head h1');
-        if (h) h.textContent = appearanceSection === 'look' ? 'Appearance' : 'Clock';
+        if (h) h.textContent = appearanceSection === 'look' ? 'Aparência' : 'Relógio';
     }
 
     function openClock() {
@@ -111,8 +111,8 @@
                 var tz = window.Weather && Weather.timeZone && Weather.timeZone();
                 block.appendChild(note(
                     tz
-                        ? ('Time zone follows Weather place (' + tz + ').')
-                        : 'Time zone follows Weather place when set; otherwise the TV clock.'
+                        ? ('O fuso horário segue o local do Clima (' + tz + ').')
+                        : 'O fuso horário segue o local do Clima quando definido; caso contrário, o relógio da TV.'
                 ));
             } else if (b.note) {
                 block.appendChild(note(b.note));

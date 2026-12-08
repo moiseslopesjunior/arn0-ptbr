@@ -2,28 +2,23 @@
  * Live wallpaper fill: pulls fresh photos from each source into its queue, waits for them, and warms
  * sources in the background. The plan (live-queue.js) decides when to call these; the pool
  * primitives live in live-pool.js. Change notifications come from live-events.js.
+ *
+ * Only Immich (shared album) and Photos (saved wallpapers) remain as sources.
  */
 (function () {
     'use strict';
 
-    var BING_WINDOW = LiveCore.BING_WINDOW;
-    var SPAN_NASA = LiveCore.SPAN_NASA;
-    var SPAN_WIKI = LiveCore.SPAN_WIKI;
     var IMMICH_PAGE = LiveCore.IMMICH_PAGE;
     var IMMICH_XHR_MS = LiveCore.IMMICH_XHR_MS;
-    var daysAgoKey = LiveCore.daysAgoKey;
     var xhrPostJson = LiveCore.xhrPostJson;
     var normalize = LiveParsers.normalize;
     var provider = LiveRoster.provider;
-    var orderedMixKeys = LivePool.orderedMixKeys;
     var sourceQueue = LivePool.sourceQueue;
     var isDuplicate = LivePool.isDuplicate;
     var queueHas = LivePool.queueHas;
     var dropStale = LivePool.dropStale;
     var freshInQueue = LivePool.freshInQueue;
-    var nextSlotStart = LivePool.nextSlotStart;
     var streamKeys = LivePool.streamKeys;
-    var sourceAhead = LivePool.sourceAhead;
     var effectiveAhead = LivePool.effectiveAhead;
     var entryMatchesSource = LiveHistory.entryMatchesSource;
     var forgetSeenEntries = LiveHistory.forgetSeenEntries;
@@ -31,19 +26,14 @@
     var pickCountFor = LiveSources.picker.pickCountFor;
     var seedPickCatalog = LiveSources.picker.seedPickCatalog;
     var saveCache = LiveSources.cache.saveCache;
-    var ensureBingDayWindow = LiveSources.bing.ensureBingDayWindow;
     var ensureImmichAlbum = LiveSources.immich.ensureImmichAlbum;
     var immichApi = LiveSources.immich.immichApi;
     var immichEntry = LiveSources.immich.immichEntry;
-    var fetchNasaDay = LiveSources.nasa.fetchNasaDay;
-    var fetchUnsplashNext = LiveSources.unsplash.fetchUnsplashNext;
-    var fetchWallhavenPage = LiveSources.wallhaven.fetchWallhavenPage;
-    var fetchWikimediaDay = LiveSources.wiki.fetchWikimediaDay;
 
     function notify() { return LiveEvents.notify.apply(null, arguments); }
 
     // Prefer unseen; if none and allowReuse, return a queued entry rather than empty.
-    // Always queue order (front of fresh list) — Shuffle only reorders Mix providers.
+    // Always queue order (front of fresh list).
     function takeFromQueue(name, allowReuse) {
         var q = sourceQueue(name);
         // Drop mis-tagged leftovers before serving (legacy cache / Mix bleed).
@@ -92,10 +82,7 @@
         var entries = Object.keys(LiveState.pickCatalog).sort().map(function (k) {
             return LiveState.pickCatalog[k];
         }).filter(function (w) {
-            if (!w || w.source !== name || !w.file) return false;
-            if (name === 'wallhaven' && LiveSources.wallhaven &&
-                    !LiveSources.wallhaven.wallhavenTopicAllowed(w.whTopic)) return false;
-            return true;
+            return !!w && w.source === name && w.file;
         });
         // If a drained queue is rebuilt, continue after the last photo shown from this source
         // instead of starting at the alphabetically first catalog key again.
@@ -108,8 +95,6 @@
     }
 
     // Wait until the in-order queue has at least `min` fresh entries (or fill gave up).
-    // Do not block the first photo on a full SOURCE_AHEAD buffer — NASA/Wiki add one
-    // entry per request, so waiting for 40 would always blow the Mix timeout.
     function waitForFresh(name, min, allowReuse) {
         var q = sourceQueue(name);
         if (freshInQueue(q) >= min) return Promise.resolve();
@@ -145,9 +130,7 @@
     }
 
     // Take one from the list as soon as anything is ready; top up the queue in the background.
-    // allowReuse=false for plan fill (stop when the unique pool is exhausted).
     // Saved photos: the next kept picture straight from the saved list (all on the device).
-    // No queue and no search, so it never reports "empty" while pictures are saved.
     function fetchPhotoFromPool(allowReuse) {
         var ready = (window.Wallpaper && Wallpaper.hydratePins) ? Wallpaper.hydratePins() : Promise.resolve();
         return Promise.resolve(ready).then(function () {
@@ -184,51 +167,8 @@
         });
     }
 
-    // One server pull → zero or more fresh entries (Immich/Bing return a page; others one).
+    // One server pull → zero or more fresh entries (Immich returns a page).
     function pullFresh(name) {
-        if (name === 'bing') {
-            // Live API window is ~8 days — fetched once per calendar day (ensureBingDayWindow).
-            return ensureBingDayWindow().then(function (all) {
-                if (!all.length) throw new Error('empty Bing');
-                var idx = LiveState.stream.bing || 0;
-                if (idx >= all.length) {
-                    if (!LiveState.stream.bingWrapped) {
-                        LiveState.stream.bingWrapped = true;
-                        LiveState.stream.bing = 0;
-                        return { entries: [], wrapped: true };
-                    }
-                    return { entries: [], done: true };
-                }
-                // Hand the whole remaining window in one step; no further network this day.
-                var batch = all.slice(idx);
-                LiveState.stream.bing = all.length;
-                LiveState.stream.bingWrapped = false;
-                return { entries: batch, done: true };
-            });
-        }
-        if (name === 'nasa') {
-            var day = nextOffset('nasa', SPAN_NASA);
-            return fetchNasaDay(daysAgoKey(day)).then(function (entry) {
-                if (!entry) throw new Error('empty NASA');
-                return { entries: [entry] };
-            });
-        }
-        if (name === 'wikimedia') {
-            var wday = nextOffset('wiki', SPAN_WIKI);
-            return fetchWikimediaDay(daysAgoKey(wday)).then(function (entry) {
-                if (!entry) throw new Error('empty Wikimedia');
-                return { entries: [entry] };
-            });
-        }
-        if (name === 'unsplash') {
-            return fetchUnsplashNext().then(function (entry) {
-                if (!entry) throw new Error('empty Unsplash');
-                return { entries: [entry] };
-            });
-        }
-        if (name === 'wallhaven') {
-            return fetchWallhavenPage();
-        }
         if (name === 'immich') {
             return fetchImmichNext(0);
         }
@@ -291,13 +231,11 @@
         });
     }
 
-    // Keep the queue topped up. `limit` caps how far to fill (picker uses pickBatch);
-    // Live rotation omits it and fills to effectiveAhead() (Mix boots small).
+    // Keep the queue topped up. `limit` caps how far to fill (picker uses pickBatch).
     function fillSourceQueue(name, limit) {
         if (name === 'photos') return Promise.resolve();
         var q = sourceQueue(name);
         var cap = typeof limit === 'number' && limit > 0 ? limit : effectiveAhead();
-        if (name === 'bing') cap = Math.min(cap, BING_WINDOW);
         if (q.filling) {
             // Picker must not wait for a full Live ahead fill — resolve once we
             // already have enough catalogued, otherwise continue after the current fill.
@@ -344,13 +282,6 @@
                     }
 
                     batch.forEach(function (entry) { absorb(entry, false); });
-                    /*
-                     * Bing/NASA pools are tiny. Once every key is already known, force-requeue
-                     * for playback reuse — but only when the upcoming *plan* does not already
-                     * hold them. isDuplicate also checks plan/history; recycling those keys
-                     * cannot make them "fresh" for plan fill, and dropStale would immediately
-                     * remove the force-adds → empty-bing spin in the log.
-                     */
                     if (!added && batch.length && batch.every(isDuplicate)) {
                         var heldInPlan = batch.every(function (e) {
                             return LiveState.stream.plan.some(function (w) {
@@ -362,18 +293,15 @@
                             return;
                         }
                         forgetSeenEntries(batch);
-                        if (name === 'bing') LiveState.stream.bingWrapped = false;
                         batch.forEach(function (entry) { absorb(entry, true); });
                         if (added) {
                             DevLog.log('Live wallpaper: ' + name + ' recycled ' + batch.length);
                             dirty = true;
                         }
-                        // One recycle pass — do not dropStale the forced batch or step again.
                         return;
                     }
                     if (added) {
                         dropStale(q, added);
-                        // Keep fetch order in the queue.
                         DevLog.log('Live wallpaper: ' + name + ' queue ' + q.buf.length +
                             '/' + cap + ' (+' + added + ')');
                         dirty = true;
@@ -386,8 +314,6 @@
                         if (!q.buf.length && !pickCountFor(name)) throw new Error(name + ' exhausted');
                         return;
                     }
-                    // No progress this pull (all duplicates) but queue still has entries: stop
-                    // rather than spinning; keep existing items (and pad from older days).
                     if (!added && !cataloged && (q.buf.length || pickCountFor(name)) && !res.wrapped) {
                         padFromKnown(name, cap);
                         return;
@@ -429,15 +355,14 @@
         });
     }
 
-    // After the live API window is exhausted, keep lists topped up from catalog + history
-    // (Bing days that rolled off HPImageArchive, prior Immich pages, etc.).
+    // After the live API window is exhausted, keep lists topped up from catalog + history.
     function padFromKnown(name, cap) {
         seedPickCatalog();
         var q = sourceQueue(name);
-        var want = typeof cap === 'number' && cap > 0 ? cap : sourceAhead();
+        var want = typeof cap === 'number' && cap > 0 ? cap : effectiveAhead();
         function absorb(w) {
             if (!w || !w.key || !w.file) return;
-            // Exact source + URL shape — never relabel Bing/NASA/… as Immich.
+            // Exact source + URL shape — never relabel another source as Immich.
             if (!entryMatchesSource(w, name)) return;
             var n = normalize(w);
             n.source = name;
@@ -454,23 +379,6 @@
     function warmSources() {
         var keys = streamKeys();
         if (!keys.length) return Promise.resolve();
-        // Mix: never Promise.all every roster source — that storms the TV when Mix On
-        // has Bing+NASA+Wiki+Wallhaven+…. Only warm the next slot (boot) or next two (full).
-        if (provider() === 'mix') {
-            var ordered = orderedMixKeys();
-            if (!ordered.length) return Promise.resolve();
-            var start = nextSlotStart(ordered);
-            var want = LiveState.mixWarmPhase === 'boot' ? 1 : Math.min(2, ordered.length);
-            var chain = Promise.resolve();
-            var i;
-            for (i = 0; i < want; i++) {
-                (function (name) {
-                    chain = chain.then(function () { return warmOne(name); });
-                })(ordered[(start + i) % ordered.length]);
-            }
-            return chain;
-        }
-        // Solo: fillSourceQueue with no limit uses effectiveAhead().
         return Promise.all(keys.map(warmOne));
     }
 

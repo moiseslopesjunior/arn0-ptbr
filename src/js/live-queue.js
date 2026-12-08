@@ -1,6 +1,7 @@
 /*
- * Live wallpaper queue: decides which sources feed the Mix rotation. State lives in live-state.js.
+ * Live wallpaper queue: decides which sources feed the Live rotation. State lives in live-state.js.
  * The modules it depends on (pool, fill, history, roster, sources) are called directly.
+ * Only Immich and Photos (saved wallpapers) remain; Mix is gone.
  */
 (function () {
     'use strict';
@@ -25,9 +26,8 @@
     var readyMixKeys = LivePool.readyMixKeys;
     var reshuffleMixOrder = LivePool.reshuffleMixOrder;
     var streamKeys = LivePool.streamKeys;
-    var sourceAhead = LivePool.sourceAhead;
     var planSize = LivePool.planSize;
-    var resetMixWarm = LivePool.resetMixWarm;
+    var sourceAhead = LivePool.sourceAhead;
 
     var SOURCE_NAMES = LiveCore.SOURCE_NAMES;
     var normalize = LiveParsers.normalize;
@@ -35,7 +35,6 @@
     var todayKey = LiveCore.todayKey;
     var CACHE_KEY = LiveCore.CACHE_KEY;
     var RETRY_MS = LiveCore.RETRY_MS;
-    var MIX_GROW_MS = LiveCore.MIX_GROW_MS;
     var SOURCE_MS = LiveCore.SOURCE_MS;
     var SOURCE_MS_WARM = LiveCore.SOURCE_MS_WARM;
     var IMMICH_SOURCE_MS = LiveCore.IMMICH_SOURCE_MS;
@@ -46,25 +45,16 @@
     function markSeen() { return LiveHistory.markSeen.apply(null, arguments); }
     function resetImmichState() { return LiveStores.resetImmichState.apply(null, arguments); }
     function resetStream() { return LiveRoster.resetStream.apply(null, arguments); }
-    function wallhavenCategoryAllowed() { return LiveSources.wallhaven.wallhavenCategoryAllowed.apply(null, arguments); }
-    function wallhavenTopicAllowed() { return LiveSources.wallhaven.wallhavenTopicAllowed.apply(null, arguments); }
-    function cfg() { return LiveCore.cfg.apply(null, arguments); }
     function needsSetup() { return LiveRoster.needsSetup.apply(null, arguments); }
-    function clearBingDay() { return LiveSources.bing.clearBingDay.apply(null, arguments); }
     function list() { return LiveSources.picker.list.apply(null, arguments); }
     function providerMeta() { return LiveRoster.providerMeta.apply(null, arguments); }
     function remember() { return LiveHistory.remember.apply(null, arguments); }
     function polishImmich() { return LiveSources.immich.polishImmich.apply(null, arguments); }
-    function polishWallhaven() { return LiveSources.wallhaven.polishWallhaven.apply(null, arguments); }
     function rememberPick() { return LiveSources.picker.rememberPick.apply(null, arguments); }
     function saveCache() { return LiveSources.cache.saveCache.apply(null, arguments); }
 
     function provider() { return LiveRoster.provider.apply(null, arguments); }
     function shuffleOn() { return LiveCore.shuffleOn.apply(null, arguments); }
-
-    window.LiveSources = window.LiveSources || {};
-
-    window.LiveSources = window.LiveSources || {};
 
     window.LiveSources = window.LiveSources || {};
 
@@ -74,7 +64,7 @@
         return new Promise(function (resolve) { setTimeout(resolve, ms); });
     }
 
-    // Short timeout per try; Immich gets longer. Mix walks the roster in order on failure.
+    // Short timeout per try; Immich gets longer.
     // allowReuse: plan fill uses false so a small unique pool stops cleanly; takeNext may reuse.
     function advanceOne(g, allowReuse) {
         var keys = streamKeys();
@@ -105,7 +95,6 @@
                     if (!reuse) return Promise.reject(new Error('no fresh photos'));
                 }
                 markSeen(entry);
-                // Next Mix slot follows this one in roster order.
                 if (keys.length > 1) {
                     LiveState.stream.sourceIndex = (slot + 1) % keys.length;
                 }
@@ -181,7 +170,6 @@
         remember(entry);
         Promise.resolve(entry)
             .then(polishImmich)
-            .then(polishWallhaven)
             .then(function () {
                 // Immediate — debounced notify can drop the polish update.
                 notify(true);
@@ -193,11 +181,10 @@
     function takeNext() {
         var g = LiveState.generation;
         var want = provider();
-        // Solo focus: only that source (never blank-tagged Mix leftovers).
         while (LiveState.stream.plan.length) {
             var ready = LiveState.stream.plan.shift();
             if (LiveHistory.isFailed(ready)) continue;
-            if (want === 'mix' || (ready && ready.source === want)) {
+            if (ready && ready.source === want) {
                 // Slot freed — unique pool may have room again.
                 LiveState.planUniqueExhausted = false;
                 // Defer plan top-up so the new photo can decode without competing for network/CPU.
@@ -213,7 +200,7 @@
         }, function (e) {
             if (!list().length) {
                 LiveState.lastFailure = Date.now();
-                LiveState.lastError = providerMeta().label + ' unavailable';
+                LiveState.lastError = providerMeta().label + ' indisponível';
                 notify();
             }
             DevLog.log('Live wallpaper: takeNext failed: ' + (e && e.message ? e.message : e));
@@ -222,8 +209,7 @@
         });
     }
 
-    // What the picker cache keeps from the queue: the plan, each source queue (capped to the
-    // look-ahead) and the Mix order.
+    // What the picker cache keeps from the queue: the plan and each source queue (capped to the look-ahead).
     function queuesSnapshot() {
         var out = {};
         SOURCE_NAMES.forEach(function (name) {
@@ -249,13 +235,7 @@
                 if (!saved || !Array.isArray(saved.buf)) return;
                 var beforeQ = saved.buf.length;
                 sourceQueue(name).buf = saved.buf.map(normalize).filter(function (w) {
-                    if (!entryMatchesSource(w, name)) return false;
-                    // Drop Wallhaven rows from stale category/topic searches after a settings change.
-                    if (name === 'wallhaven') {
-                        if (w.whCat && !wallhavenCategoryAllowed(w.whCat)) return false;
-                        if (!wallhavenTopicAllowed(w.whTopic)) return false;
-                    }
-                    return true;
+                    return entryMatchesSource(w, name);
                 }).map(function (w) {
                     w.source = name;
                     return w;
@@ -265,8 +245,7 @@
                 }
             });
         }
-        // Do not restore `plan` — legacy caches may still hold randomly picked slots.
-        // Refill under current Mix roster rules (sequential per source, round-robin Mix).
+        // Do not restore `plan` — refill under the current source rules.
         LiveState.stream.plan = [];
         if (Array.isArray(raw.mixOrder)) {
             LiveState.mixOrder = raw.mixOrder.filter(function (k) {
@@ -282,25 +261,11 @@
         if (LiveState.fetching) return Promise.resolve(false);
         if (Date.now() - LiveState.lastFailure < LiveState.retryDelay) return Promise.resolve(false);
 
-        var p = provider();
         var meta = providerMeta();
         if (needsSetup()) return Promise.resolve(false);
-
-        if (list().length && p === 'bing' && LiveState.cachedMarket !== cfg().market) resetPool();
-
-        // New calendar day: drop yesterday's Bing window so the next pull fetches today.
-        if (LiveState.fetchedDay && LiveState.fetchedDay !== todayKey()) {
-            LiveState.stream.bingWrapped = false;
-            LiveState.stream.bing = 0;
-            clearBingDay();
-            LiveState.planUniqueExhausted = false;
-        }
-
         var g = LiveState.generation;
         var before = keys(list());
 
-        // Solo focus: ignore Mix leftovers still sitting in `items`.
-        // Defer top-up so first Home paint / key presses are not fighting queue fills.
         if (list().length) {
             setTimeout(backgroundFill, 1600);
             return Promise.resolve(false);
@@ -320,21 +285,10 @@
     }
 
     // Top up queues + plan without blocking UI (after the first few are ready).
-    // Mix: boot shallow, then grow slightly (still capped — not livePool ahead).
     function backgroundFill() {
         if (needsSetup()) return;
-        // With background-support enabled the process stays alive behind other apps —
-        // do not keep hitting Unsplash/Immich/… until Home is visible again.
         if (document.hidden) return;
         warmSources();
-        if (provider() === 'mix' && LiveState.mixWarmPhase === 'boot' && !LiveState.mixGrowTimer) {
-            LiveState.mixGrowTimer = setTimeout(function () {
-                LiveState.mixGrowTimer = null;
-                LiveState.mixWarmPhase = 'full';
-                warmSources();
-                if (!LiveState.planUniqueExhausted && LiveState.stream.plan.length < planSize()) fillPlan(80);
-            }, MIX_GROW_MS);
-        }
         if (!LiveState.planUniqueExhausted && LiveState.stream.plan.length < planSize()) fillPlan(120);
     }
 
@@ -353,7 +307,7 @@
         }
         while (LiveState.stream.plan.length) {
             var ready = LiveState.stream.plan.shift();
-            if (provider() === 'mix' || (ready && ready.source === provider())) {
+            if (ready && ready.source === provider()) {
                 return showEntry(ready).then(kickBackground);
             }
         }
@@ -378,10 +332,6 @@
     }
 
     function resetPool() {
-        if (LiveState.stream) {
-            LiveState.stream.unsplashPage = 1;
-            LiveState.stream.unsplashIndex = 0;
-        }
         LiveState.items = [];
         LiveState.seen = [];
         LiveState.lastShown = {};
@@ -390,17 +340,14 @@
         LiveState.thumbWarm = {};
         LiveState.fetchedDay = '';
         LiveState.cachedProvider = '';
-        LiveState.cachedMarket = '';
         LiveState.avoidSource = '';
         LiveState.mixOrder = [];
-        clearBingDay();
-        resetMixWarm();
         resetStream();
     }
 
     function loadOffsets(raw) {
         if (!raw || typeof raw !== 'object') return;
-        ['bing', 'nasa', 'wiki', 'unsplash', 'sourceIndex'].forEach(function (k) {
+        ['immichIndex', 'sourceIndex'].forEach(function (k) {
             var n = Number(raw[k]);
             if (n >= 0 && isFinite(n)) LiveState.stream[k] = Math.floor(n);
         });
@@ -408,7 +355,6 @@
 
     function upcoming() {
         var p = provider();
-        if (p === 'mix') return LiveState.stream.plan.slice();
         return LiveState.stream.plan.filter(function (w) { return w && w.source === p; });
     }
 
@@ -428,13 +374,12 @@
     }
 
     // Drop upcoming slots only (keep the current photo); used when Shuffle toggles.
-    // Shuffle On reshuffles the Mix provider list; playback stays round-robin after that.
     function rebuildPlan() {
         LiveState.generation++;
         LiveState.stream.plan = [];
         LiveState.stream.filling = null;
         LiveState.planUniqueExhausted = false;
-        if (provider() === 'mix' && shuffleOn()) reshuffleMixOrder();
+        if (shuffleOn()) reshuffleMixOrder();
         else {
             LiveState.mixOrder = readyMixKeys().slice();
             LiveState.stream.sourceIndex = 0;

@@ -16,23 +16,23 @@
         body.innerHTML = '';
 
         var enabledBlock = el('div', 'setting-block');
-        enabledBlock.appendChild(el('h2', '', 'Sound'));
+        enabledBlock.appendChild(el('h2', '', 'Som'));
         var enabledChips = el('div', 'chips');
-        enabledChips.appendChild(chip('On', p.enabled, { kind: 'enabled', value: true }));
-        enabledChips.appendChild(chip('Off', !p.enabled, { kind: 'enabled', value: false }));
+        enabledChips.appendChild(chip('Ligado', p.enabled, { kind: 'enabled', value: true }));
+        enabledChips.appendChild(chip('Desligado', !p.enabled, { kind: 'enabled', value: false }));
         enabledBlock.appendChild(enabledChips);
-        enabledBlock.appendChild(note('Clicks when you move focus or open menus.'));
+        enabledBlock.appendChild(note('Cliques ao mover o foco ou abrir menus.'));
         body.appendChild(enabledBlock);
 
         var presetBlock = el('div', 'setting-block');
-        presetBlock.appendChild(el('h2', '', 'Style'));
+        presetBlock.appendChild(el('h2', '', 'Estilo'));
         var presetChips = el('div', 'chips');
         Sound.presetOptions().forEach(function (preset) {
             presetChips.appendChild(chip(preset.label, p.preset === preset.key,
                 { kind: 'preset', value: preset.key }));
         });
         presetBlock.appendChild(presetChips);
-        presetBlock.appendChild(note('Tone of the navigation clicks.'));
+        presetBlock.appendChild(note('Tom dos cliques de navegação.'));
         body.appendChild(presetBlock);
 
         var volumeBlock = el('div', 'setting-block');
@@ -43,15 +43,15 @@
                 { kind: 'volume', value: vol.key }));
         });
         volumeBlock.appendChild(volumeChips);
-        volumeBlock.appendChild(note('Loudness of UI sounds only — not TV or Music volume.'));
+        volumeBlock.appendChild(note('Volume apenas dos sons da interface — não o da TV ou da Música.'));
         body.appendChild(volumeBlock);
 
         var previewBlock = el('div', 'setting-block');
-        previewBlock.appendChild(el('h2', '', 'Try it'));
+        previewBlock.appendChild(el('h2', '', 'Experimentar'));
         var previewChips = el('div', 'chips');
-        previewChips.appendChild(chip('Preview selected sound', false, { kind: 'preview' }));
+        previewChips.appendChild(chip('Preview do som selecionado', false, { kind: 'preview' }));
         previewBlock.appendChild(previewChips);
-        previewBlock.appendChild(note('Plays the current style at the current volume.'));
+        previewBlock.appendChild(note('Reproduz o estilo atual no volume atual.'));
         body.appendChild(previewBlock);
     }
 

@@ -12,8 +12,8 @@
     function renderMusic() { return SettingsMusic.render.apply(null, arguments); }
 
     function maskSecret(value) {
-        if (!value) return 'Set password';
-        return 'Password set';
+        if (!value) return 'Definir senha';
+        return 'Senha definida';
     }
 
     function cap(text) {
@@ -24,7 +24,7 @@
     // ---------- Music pick page (Settings-style list)
 
     var pick = {
-        title: 'Music',
+        title: 'Música',
         entries: [],
         mode: 'nav', // nav | play | playlist
         stack: []
@@ -60,7 +60,7 @@
             Music.next();
             return;
         }
-        if (pick.mode === 'playlist') UI.toast('Play a playlist first');
+        if (pick.mode === 'playlist') UI.toast('Toque uma playlist primeiro');
         else Music.next();
     }
 
@@ -163,27 +163,27 @@
     function pickHints() {
         var item = currentPickItem();
         var back = window.SettingsCore && SettingsCore.backPair
-            ? SettingsCore.backPair('Music')
-            : ['Back', 'Music'];
+            ? SettingsCore.backPair('Música')
+            : ['Voltar', 'Música'];
         var isPlaylistRow = item && item.id && String(item.id).indexOf('pl:') === 0;
         if (pick.mode === 'playlist' || isPlaylistRow) {
             // ▶ next track; hold ▶ favourite. Exit keeps the last played playlist.
-            var plKeys = [['OK', 'Play / pause'], ['▶', 'Next']];
-            if (item && item.fav) plKeys.push(['Hold ▶', item.favLabel || 'Favourite']);
-            if (item && item.remove) plKeys.push(['◀', item.removeLabel || 'Remove']);
-            else plKeys.push(['◀', 'Music']);
+            var plKeys = [['OK', 'Tocar / pausar'], ['▶', 'Próxima']];
+            if (item && item.fav) plKeys.push(['Segurar ▶', item.favLabel || 'Favorita']);
+            if (item && item.remove) plKeys.push(['◀', item.removeLabel || 'Remover']);
+            else plKeys.push(['◀', 'Música']);
             plKeys.push(back);
             return plKeys;
         }
         if (pick.mode === 'play') {
-            var keys = [['OK', 'Play / pause'], ['▶', 'Next']];
-            if (item && item.fav) keys.push(['Hold ▶', item.favLabel || 'Favourite']);
-            if (item && item.remove) keys.push(['◀', item.removeLabel || 'Remove']);
-            else keys.push(['◀', pick.stack.length ? 'Back' : 'Music']);
+            var keys = [['OK', 'Tocar / pausar'], ['▶', 'Próxima']];
+            if (item && item.fav) keys.push(['Segurar ▶', item.favLabel || 'Favorita']);
+            if (item && item.remove) keys.push(['◀', item.removeLabel || 'Remover']);
+            else keys.push(['◀', pick.stack.length ? 'Voltar' : 'Música']);
             keys.push(back);
             return keys;
         }
-        return [['OK / ▶', 'Open'], ['◀', pick.stack.length ? 'Back' : 'Music'], back];
+        return [['OK / ▶', 'Abrir'], ['◀', pick.stack.length ? 'Voltar' : 'Música'], back];
     }
 
     function register() {
@@ -307,12 +307,8 @@
     }
 
     function stationEntry(st) {
-        if (st.custom) return { type: 'custom', id: st.id, title: st.title, genre: 'Your list' };
+        if (st.custom) return { type: 'custom', id: st.id, title: st.title, genre: 'Sua lista' };
         return { type: 'station', id: st.id, title: st.title, genre: st.genre || '' };
-    }
-
-    function somaEntry(c) {
-        return { type: 'soma', id: c.id, title: c.title, genre: (c.genres || [])[0] || '', pls: c.pls };
     }
 
     function playEntry(f) {
@@ -322,19 +318,10 @@
             UI.refresh();
             return;
         }
-        UI.busy(SomaFM.resolve({ pls: f.pls })).then(function (urls) {
-            if (!urls.length) {
-                UI.toast('Not possible to play ' + f.title);
-                return;
-            }
-            Music.setSomaChannel({ id: f.id, title: f.title, genres: [f.genre] }, urls, true);
-            renderMusic();
-            UI.refresh();
-        });
     }
 
     function toggleRow(entry) {
-        var key = entry.type === 'soma' ? 'somafm:' + entry.id : entry.id;
+        var key = entry.id;
         if (Music.isPlaying() && Prefs.get().music.radioId === key) {
             clearFocusPlay();
             Music.pause();
@@ -357,20 +344,20 @@
         function paint() {
             var saved = isFav(entry.type, entry.id);
             row.value = saved ? '★' : '☆';
-            row.favLabel = saved ? 'Unfavourite' : 'Favourite';
+            row.favLabel = saved ? 'Desfavoritar' : 'Favorita';
         }
         paint();
         row.repaint = paint;
         row.fav = function () {
             toggleFav(entry);
             paint();
-            UI.toast(isFav(entry.type, entry.id) ? 'Added to favourites' : 'Removed from favourites');
+            UI.toast(isFav(entry.type, entry.id) ? 'Adicionada às favoritas' : 'Removida das favoritas');
             SettingsCore.withFocusRestore($('music-pick-list'), function () {
                 paintPick();
             });
         };
         if (opts.remove) {
-            row.removeLabel = opts.removeLabel || 'Remove';
+            row.removeLabel = opts.removeLabel || 'Remover';
             row.remove = function () {
                 opts.remove();
             };
@@ -379,43 +366,6 @@
     }
 
     // ---------- Genre sources
-
-    var SOMAFM = {
-        name: 'SomaFM',
-        refresh: function () { return window.SomaFM ? SomaFM.refresh() : Promise.resolve([]); },
-        groups: function () { return window.SomaFM ? SomaFM.groupByGenre(SomaFM.current()) : []; },
-        entry: function (c) { return somaEntry(c); },
-        title: function (c) { return c.title; },
-        current: function (c, p) { return p.radioId === 'somafm:' + c.id; }
-    };
-
-    var RADIO_RECORD = {
-        name: 'Radio Record',
-        refresh: function () { return window.RadioRecord ? RadioRecord.refresh() : Promise.resolve([]); },
-        groups: function () { return window.RadioRecord && window.Music ? RadioRecord.groupByGenre(Music.radioStations()) : []; },
-        entry: function (st) { return stationEntry(st); },
-        title: function (st) { return st.title; },
-        current: function (st, p) { return p.radioId === st.id; }
-    };
-
-    function pickChannels(source, group) {
-        var p = Prefs.get().music;
-        var entries = group.channels.map(function (c) {
-            return playPickRow(source.entry(c), source.title(c), {});
-        });
-        openMusicPick(source.name + ' · ' + cap(group.genre), entries, {
-            mode: 'play',
-            push: true
-        });
-        // Focus the playing / current station when possible.
-        var want = null;
-        group.channels.forEach(function (c) {
-            if (!source.current(c, p)) return;
-            var ent = source.entry(c);
-            want = ent.type === 'custom' ? ent.id : (ent.type + ':' + ent.id);
-        });
-        focusPickId(want);
-    }
 
     function focusPickId(want) {
         if (!want) return;
@@ -427,30 +377,6 @@
             }
         }
     }
-
-    function pickGenres(source) {
-        UI.busy(source.refresh()).then(function () {
-            var groups = source.groups();
-            if (!groups.length) {
-                UI.toast(source.name + ' unavailable — check the connection');
-                return;
-            }
-            var entries = groups.map(function (g) {
-                return {
-                    id: 'genre:' + g.genre,
-                    label: cap(g.genre),
-                    value: String(g.channels.length),
-                    chevron: true,
-                    run: function () { pickChannels(source, g); }
-                };
-            });
-            openMusicPick(source.name, entries, { mode: 'nav' });
-        });
-    }
-
-    function pickSomaGenre() { pickGenres(SOMAFM); }
-
-    function pickRadioRecord() { pickGenres(RADIO_RECORD); }
 
     // ---------- Playlists
 
@@ -519,14 +445,14 @@
             if (pl.songCount != null) bits.push(String(pl.songCount));
             bits.push(saved ? '★' : '☆');
             row.value = bits.join(' · ');
-            row.favLabel = saved ? 'Unfavourite' : 'Favourite';
+            row.favLabel = saved ? 'Desfavoritar' : 'Favorita';
         }
         paint();
         row.repaint = paint;
         row.fav = function () {
             toggleFav(entry);
             paint();
-            UI.toast(isFav('playlist', entry.id) ? 'Added to favourites' : 'Removed from favourites');
+            UI.toast(isFav('playlist', entry.id) ? 'Adicionada às favoritas' : 'Removida das favoritas');
             SettingsCore.withFocusRestore($('music-pick-list'), function () {
                 paintPick();
             });
@@ -536,12 +462,12 @@
 
     function pickMusicPlaylist() {
         if (!Subsonic.configured()) {
-            UI.toast('Set server, user and password first');
+            UI.toast('Defina servidor, usuário e senha primeiro');
             return;
         }
         UI.busy(Subsonic.getPlaylists()).then(function (list) {
             if (!list.length) {
-                UI.toast('No playlists on this server');
+                UI.toast('Nenhuma playlist neste servidor');
                 return;
             }
             var entries = list.map(function (pl) { return playlistPickRow(pl); });
@@ -555,7 +481,7 @@
             var cur = Prefs.get().music;
             if (cur.playlistId) focusPickId('pl:' + cur.playlistId);
         }).catch(function (e) {
-            UI.toast('Playlists failed: ' + ((e && e.message) || 'error'));
+            UI.toast('Falha nas playlists: ' + ((e && e.message) || 'erro'));
         });
     }
 
@@ -571,14 +497,14 @@
         SettingsCore.rename('https://', function (url) {
             var entry = Music.addCustomUrl(url);
             if (!entry) {
-                UI.toast('Enter an HTTPS stream URL');
+                UI.toast('Insira um URL de fluxo HTTPS');
                 return;
             }
-            UI.toast('Added ' + entry.title);
+            UI.toast('Adicionado ' + entry.title);
             renderMusic();
             UI.refresh();
             pickYourList({ replace: true });
-        }, { title: 'Stream URL', maxLength: 200 });
+        }, { title: 'URL do fluxo', maxLength: 200 });
     }
 
     function favouritePickRow(f) {
@@ -588,10 +514,10 @@
                 name: f.title,
                 songCount: f.songCount
             });
-            row.removeLabel = 'Remove favourite';
+            row.removeLabel = 'Remover favorita';
             row.remove = function () {
                 toggleFav(f);
-                UI.toast('Removed from favourites');
+                UI.toast('Removida das favoritas');
                 if (!favList().length) {
                     pick.stack = [];
                     UI.back();
@@ -602,10 +528,10 @@
             return row;
         }
         return playPickRow(f, (f.genre ? cap(f.genre) + ' · ' : '') + f.title, {
-            removeLabel: 'Remove favourite',
+            removeLabel: 'Remover favorita',
             remove: function () {
                 toggleFav(f);
-                UI.toast('Removed from favourites');
+                UI.toast('Removida das favoritas');
                 if (!favList().length) {
                     pick.stack = [];
                     UI.back();
@@ -630,12 +556,12 @@
         favPickOpts = opts || {};
         var list = favList();
         if (!list.length) {
-            UI.toast(favPickOpts.playlistsOnly ? 'No favourite playlists yet' : 'No favourites yet');
+            UI.toast(favPickOpts.playlistsOnly ? 'Nenhuma playlist favorita ainda' : 'Nenhuma favorita ainda');
             return;
         }
         // Mixed radio + playlists: playlists use Select mode cues via their own run/fav.
         var hasPlay = list.some(function (f) { return f.type !== 'playlist'; });
-        openMusicPick('Favourites', list.map(favouritePickRow), {
+        openMusicPick('Favoritas', list.map(favouritePickRow), {
             mode: hasPlay ? 'play' : 'playlist'
         });
     }
@@ -648,7 +574,7 @@
             return;
         }
         var hasPlay = list.some(function (f) { return f.type !== 'playlist'; });
-        openMusicPick('Favourites', list.map(favouritePickRow), {
+        openMusicPick('Favoritas', list.map(favouritePickRow), {
             mode: hasPlay ? 'play' : 'playlist',
             replace: true
         });
@@ -661,21 +587,21 @@
         var entries = [];
         Music.customStations().forEach(function (st) {
             entries.push(playPickRow(stationEntry(st), st.title, {
-                removeLabel: 'Remove from Your list',
+                removeLabel: 'Remover da Sua lista',
                 remove: function () {
                     removeYourList(st.id);
-                    UI.toast('Removed');
+                    UI.toast('Removido');
                     pickYourList({ replace: true });
                 }
             }));
         });
         entries.push({
             id: 'add-stream',
-            label: 'Add stream…',
+            label: 'Adicionar fluxo…',
             kind: 'action',
             run: function () { addYourListUrl(); }
         });
-        openMusicPick('Your list', entries, {
+        openMusicPick('Sua lista', entries, {
             mode: 'play',
             replace: !!opts.replace
         });
@@ -688,11 +614,9 @@
         maskSecret: maskSecret,
         pickMusicPlaylist: pickMusicPlaylist,
         addYourListUrl: addYourListUrl,
-        pickRadioRecord: pickRadioRecord,
         pickYourList: pickYourList,
         pickFavourites: pickFavourites,
         favs: favs,
-        pickSomaGenre: pickSomaGenre,
         register: register
     };
 })();

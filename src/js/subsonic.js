@@ -122,7 +122,7 @@
         var r = data && data['subsonic-response'];
         if (!r) throw new Error('bad response');
         if (r.status === 'failed') {
-            var err = (r.error && r.error.message) || 'Subsonic error';
+            var err = (r.error && r.error.message) || 'Erro do Subsonic';
             var e = new Error(err);
             e.code = r.error && r.error.code;
             throw e;
@@ -132,7 +132,7 @@
 
     function api(path, params, plain) {
         var c = cfg();
-        if (!configured()) return Promise.reject(new Error('not configured'));
+        if (!configured()) return Promise.reject(new Error('não configurado'));
         var q = authQuery(!!plain);
         if (params) {
             Object.keys(params).forEach(function (k) {
@@ -156,7 +156,7 @@
     function mapSong(s) {
         return {
             id: String(s.id),
-            title: s.title || 'Unknown',
+            title: s.title || 'Desconhecido',
             artist: s.artist || s.albumArtist || '',
             album: s.album || ''
         };
@@ -206,7 +206,7 @@
 
     function summary() {
         var c = cfg();
-        if (!c.baseUrl) return 'No server';
+        if (!c.baseUrl) return 'Nenhum servidor';
         return c.baseUrl.replace(/^https?:\/\//, '') + (c.user ? ' · ' + c.user : '');
     }
 
@@ -225,10 +225,10 @@
         summary: summary,
         actions: function () {
             return [
-                { label: 'Navidrome: show server (no password)', run: function () {
+                { label: 'Navidrome: mostrar servidor (sem senha)', run: function () {
                     DevLog.log('Navidrome: ' + summary() + ', configured: ' + configured());
                 } },
-                { label: 'Navidrome: test connection', run: function () {
+                { label: 'Navidrome: testar conexão', run: function () {
                     if (!configured()) {
                         DevLog.log('Navidrome: not configured');
                         return;

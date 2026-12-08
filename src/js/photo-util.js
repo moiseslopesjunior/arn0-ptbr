@@ -24,10 +24,10 @@
     }
 
     function homeFitMessage(reason) {
-        if (reason === 'portrait') return 'Portrait photos are off — enable them in Background';
-        if (reason === 'small') return 'Needs at least ' + HOME_MIN_W + '\u00d7' + HOME_MIN_H + ' for Home';
-        if (reason === 'unreadable') return 'Could not read photo size';
-        return 'Could not use photo';
+        if (reason === 'portrait') return 'Fotos em retrato estão desligadas — ative-as no Plano de fundo';
+        if (reason === 'small') return 'Precisa de pelo menos ' + HOME_MIN_W + '\u00d7' + HOME_MIN_H + ' para a Home';
+        if (reason === 'unreadable') return 'Não foi possível ler o tamanho da foto';
+        return 'Não foi possível usar a foto';
     }
 
     function photoUrls(w) {

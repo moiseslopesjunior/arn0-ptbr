@@ -305,7 +305,7 @@
                         log('  both together:   ' + cost(both));
                         log('--- render probe end ---');
                         UI.busyHide();
-                        UI.toast('Render probe done — see the log');
+                        UI.toast('Sonda de render concluída — veja o log');
                     });
                 });
             });
@@ -315,11 +315,11 @@
     window.RenderProbe = {
         actions: function () {
             return [
-                { label: 'Render probe: everything (about 8 s)', run: probeAll },
-                { label: 'Render probe: environment and CSS support', run: probeEnvironment },
-                { label: 'Render probe: baseline frame cost', run: function () { probeBaseline(); } },
-                { label: 'Render probe: blurred shadows', run: function () { probeShadows(); } },
-                { label: 'Render probe: large gradients', run: function () { probeGradients(); } }
+                { label: 'Sonda de render: tudo (cerca de 8 s)', run: probeAll },
+                { label: 'Sonda de render: ambiente e suporte a CSS', run: probeEnvironment },
+                { label: 'Sonda de render: custo de quadro de referência', run: function () { probeBaseline(); } },
+                { label: 'Sonda de render: sombras desfocadas', run: function () { probeShadows(); } },
+                { label: 'Sonda de render: gradientes grandes', run: function () { probeGradients(); } }
             ];
         }
     };

@@ -33,9 +33,9 @@ test('Navidrome: configured only with server, user and password', function () {
     assert.equal(vm.runInContext(`Subsonic.configured()`, ctx), false);
 });
 
-test('Navidrome: the summary shows the server host and user, and "No server" when unset', function () {
+test('Navidrome: the summary shows the server host and user, and "Nenhum servidor" when unset', function () {
     const ctx = navidromeSandbox();
-    assert.equal(vm.runInContext(`Subsonic.summary()`, ctx), 'No server');
+    assert.equal(vm.runInContext(`Subsonic.summary()`, ctx), 'Nenhum servidor');
     vm.runInContext(`Subsonic.setCreds(${JSON.stringify(SERVER)})`, ctx);
     assert.equal(vm.runInContext(`Subsonic.summary()`, ctx), 'navidrome.example · tv');
 });
@@ -90,7 +90,7 @@ test('Navidrome: random songs map to id, title and artist', async function () {
     const songs = plain(await vm.runInContext(`Subsonic.getRandomSongs(2)`, ctx));
     assert.deepEqual(songs, [
         { id: '7', title: 'Track', artist: 'Band', album: 'Album' },
-        { id: '8', title: 'Unknown', artist: '', album: '' }
+        { id: '8', title: 'Desconhecido', artist: '', album: '' }
     ]);
 });
 
@@ -105,5 +105,5 @@ test('Navidrome: a single playlist is still a list', async function () {
 test('Lab: the Navidrome checks are listed for the Lab screen', function () {
     const ctx = navidromeSandbox();
     const labels = plain(vm.runInContext(`Subsonic.actions().map(function (a) { return a.label; })`, ctx));
-    assert.deepEqual(labels, ['Navidrome: show server (no password)', 'Navidrome: test connection']);
+    assert.deepEqual(labels, ['Navidrome: mostrar servidor (sem senha)', 'Navidrome: testar conexão']);
 });

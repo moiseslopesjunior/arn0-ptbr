@@ -131,7 +131,7 @@
 
         log('--- platform probe end ---');
         UI.busyHide();
-        UI.toast('Platform probe done — see the log');
+        UI.toast('Sonda de plataforma concluída — veja o log');
     }
 
     /*
@@ -145,12 +145,12 @@
         var power = (window.tizen && window.tizen.power) || (window.webapis && window.webapis.power);
         if (!power) {
             log('Screen off: no power API on this TV (neither tizen.power nor webapis.power)');
-            UI.toast('No power API on this TV');
+            UI.toast('Esta TV não tem API de energia');
             return;
         }
         if (typeof power.turnScreenOff !== 'function') {
             log('Screen off: power API present but has no turnScreenOff(); members above');
-            UI.toast('No turnScreenOff() on this TV');
+            UI.toast('Sem turnScreenOff() nesta TV');
             return;
         }
 
@@ -189,8 +189,8 @@
     window.PlatformProbe = {
         actions: function () {
             return [
-                { label: 'Platform probe: what APIs this TV exposes', run: probeApis },
-                { label: 'Platform probe: try turning the screen off (recovers after 5 s)', run: tryScreenOff }
+                { label: 'Sonda de plataforma: quais APIs esta TV expõe', run: probeApis },
+                { label: 'Sonda de plataforma: tentar desligar a tela (volta em 5 s)', run: tryScreenOff }
             ];
         }
     };

@@ -25,14 +25,14 @@
         volume: 0.08,           // gain for "normal"; quiet/loud scale from this
         minGapMs: 45,   // key repeat can fire faster than this; extra presses are dropped
         presets: {
-            soft: { label: 'Soft', freq: 620, ms: 30, type: 'sine' },
-            warm: { label: 'Warm', freq: 520, ms: 44, type: 'triangle' },
-            bright: { label: 'Bright', freq: 1040, ms: 30, type: 'triangle' }
+            soft: { label: 'Suave', freq: 620, ms: 30, type: 'sine' },
+            warm: { label: 'Quente', freq: 520, ms: 44, type: 'triangle' },
+            bright: { label: 'Brilhante', freq: 1040, ms: 30, type: 'triangle' }
         },
         volumes: {
-            quiet: { label: 'Quiet', scale: 0.5 },
+            quiet: { label: 'Baixo', scale: 0.5 },
             normal: { label: 'Normal', scale: 1 },
-            loud: { label: 'Loud', scale: 2 }
+            loud: { label: 'Alto', scale: 2 }
         },
         move: { freq: 880, ms: 38, type: 'triangle' },
         edge: { freq: 200, ms: 70, type: 'sine' },
@@ -316,14 +316,14 @@
         enabled: enabled,
         presetOptions: presetOptions,
         volumeOptions: volumeOptions,
-        presetLabel: function () { return selectedPreset().label || 'Custom'; },
+        presetLabel: function () { return selectedPreset().label || 'Personalizado'; },
         volumeLabel: function () { return selectedVolume().label || 'Normal'; },
         actions: function () {
             return [
-                { label: 'Sound: report audio latency', run: report },
-                { label: 'Sound: 10 clicks, 500 ms apart', run: spaced },
-                { label: 'Sound: rapid burst (held key)', run: burst },
-                { label: 'Sound: hear all three voices', run: voices }
+                { label: 'Som: medir a latência do áudio', run: report },
+                { label: 'Som: 10 cliques com 500 ms entre eles', run: spaced },
+                { label: 'Som: rajada rápida (tecla segurada)', run: burst },
+                { label: 'Som: ouvir as três vozes', run: voices }
             ];
         }
     };

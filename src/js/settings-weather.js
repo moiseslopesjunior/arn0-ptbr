@@ -38,34 +38,34 @@
         var label = Weather.placeLabel();
 
         var placeBlock = el('div', 'setting-block');
-        placeBlock.appendChild(el('h2', '', 'Place'));
+        placeBlock.appendChild(el('h2', '', 'Local'));
         var placeChips = el('div', 'chips wrap');
-        placeChips.appendChild(chip('Off', p.place === 'off', { kind: 'place', value: 'off' }));
+        placeChips.appendChild(chip('Desligado', p.place === 'off', { kind: 'place', value: 'off' }));
         placeChips.appendChild(chip(
-            auto && label ? ('Auto · ' + label) : 'Automatic',
+            auto && label ? ('Auto · ' + label) : 'Automático',
             auto,
             { kind: 'place', value: 'auto' }
         ));
         if (custom) {
-            placeChips.appendChild(chip(label || 'Custom', true, { kind: 'place', value: 'current' }));
+            placeChips.appendChild(chip(label || 'Personalizado', true, { kind: 'place', value: 'current' }));
         }
-        placeChips.appendChild(chip('Search city…', false, { kind: 'search' }));
+        placeChips.appendChild(chip('Buscar cidade…', false, { kind: 'search' }));
         placeBlock.appendChild(placeChips);
         var tz = Weather.timeZone && Weather.timeZone();
         placeBlock.appendChild(note(
             tz
-                ? ('Home and screen-saver clock follow this place (' + tz + ').')
-                : 'Home and screen-saver clock follow this place when set; Off uses the TV clock.'
+                ? ('O relógio da Home e do protetor de tela segue este local (' + tz + ').')
+                : 'O relógio da Home e do protetor de tela segue este local quando definido; Desligado usa o relógio da TV.'
         ));
         body.appendChild(placeBlock);
 
         var unitBlock = el('div', 'setting-block');
-        unitBlock.appendChild(el('h2', '', 'Unit'));
+        unitBlock.appendChild(el('h2', '', 'Unidade'));
         var unitChips = el('div', 'chips');
         unitChips.appendChild(chip('Celsius', p.unit === 'celsius', { kind: 'unit', value: 'celsius' }));
         unitChips.appendChild(chip('Fahrenheit', p.unit === 'fahrenheit', { kind: 'unit', value: 'fahrenheit' }));
         unitBlock.appendChild(unitChips);
-        unitBlock.appendChild(note('Temperature on Home and under the screen-saver clock.'));
+        unitBlock.appendChild(note('Temperatura na Home e sob o relógio do protetor de tela.'));
         body.appendChild(unitBlock);
     }
 
@@ -80,15 +80,15 @@
                     weatherBusy = false;
                     UI.busyHide();
                     if (err) {
-                        UI.toast('Search failed');
+                        UI.toast('Falha na busca');
                         DevLog.log('Weather search failed: ' + err);
                         return;
                     }
                     if (!results || !results.length) {
-                        UI.toast('No cities found');
+                        UI.toast('Nenhuma cidade encontrada');
                         return;
                     }
-                    UI.menu('Cities', results.map(function (r) {
+                    UI.menu('Cidades', results.map(function (r) {
                         return {
                             label: r.label,
                             run: function () {
@@ -97,12 +97,12 @@
                                         r.latitude, r.longitude, r.label, r.timezone
                                     )
                                 );
-                                UI.toast('Weather: ' + Weather.summary());
+                                UI.toast('Clima: ' + Weather.summary());
                             }
                         };
-                    }).concat([{ label: 'Cancel', kind: 'action' }]));
+                    }).concat([{ label: 'Cancelar', kind: 'action' }]));
                 });
-            }, { title: 'City name', maxLength: 64 });
+            }, { title: 'Nome da cidade', maxLength: 64 });
             return;
         }
         if (item.kind === 'place') {
@@ -122,7 +122,7 @@
                     weatherBusy = false;
                     UI.busyHide();
                     if (err || !loc) {
-                        UI.toast('Could not find location');
+                        UI.toast('Não foi possível encontrar o local');
                         DevLog.log('Weather detect failed: ' + (err || 'unknown'));
                         redrawWeather();
                         return;
@@ -130,7 +130,7 @@
                     Weather.applyDetected(loc);
                     redrawWeather();
                     if (window.Home && Home.updateClock) Home.updateClock();
-                    UI.toast('Weather: ' + Weather.summary());
+                    UI.toast('Clima: ' + Weather.summary());
                 });
                 return;
             }
@@ -159,23 +159,23 @@
         // Selections first, then actions (same shape as console menus).
         var options = [
             {
-                label: p.place === 'auto' && label ? ('Automatic · ' + label) : 'Automatic',
+                label: p.place === 'auto' && label ? ('Automático · ' + label) : 'Automático',
                 checked: p.place === 'auto',
                 run: function () { activateWeather({ kind: 'place', value: 'auto' }); }
             },
             {
-                label: 'Off',
+                label: 'Desligado',
                 checked: p.place === 'off',
                 run: function () { activateWeather({ kind: 'place', value: 'off' }); }
             },
             {
-                label: 'Enter city…',
+                label: 'Digitar cidade…',
                 kind: 'action',
                 run: function () { activateWeather({ kind: 'search' }); }
             },
-            { label: 'Cancel', kind: 'action' }
+            { label: 'Cancelar', kind: 'action' }
         ];
-        UI.menu('Weather', options);
+        UI.menu('Clima', options);
     }
 
     window.SettingsWeather = {

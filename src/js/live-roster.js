@@ -1,7 +1,7 @@
 /*
  * Which live wallpaper sources are on, which can run now, what the Live picker shows for them, and the
- * functions that change the roster (switching provider, Mix sources, Mix mode). Shared state is in
- * live-state.js; queue order comes from live-queue.js.
+ * functions that change the roster (switching provider). Shared state is in live-state.js; queue order
+ * comes from live-queue.js. Only Immich (shared album) and Photos (saved wallpapers) remain.
  */
 (function () {
     'use strict';
@@ -17,16 +17,14 @@
         deps = d;
     }
 
-    function orderedMixKeys() { return LivePool.orderedMixKeys.apply(null, arguments); }
-    function resetMixWarm() { return LivePool.resetMixWarm.apply(null, arguments); }
     function sourceQueue() { return LivePool.sourceQueue.apply(null, arguments); }
     function emptyQueues() { return deps.emptyQueues.apply(null, arguments); }
     function notify() { return LiveEvents.notify.apply(null, arguments); }
 
     function provider() {
         var p = window.Prefs && Prefs.get().wallpaper;
-        var key = (p && p.liveProvider) || 'bing';
-        return PROVIDERS.some(function (x) { return x.key === key; }) ? key : 'bing';
+        var key = (p && p.liveProvider) || 'immich';
+        return PROVIDERS.some(function (x) { return x.key === key; }) ? key : 'immich';
     }
 
     function providerMeta() {
@@ -39,8 +37,8 @@
 
     function providerConfigured() {
         var p = provider();
-        if (p === 'unsplash') return unsplashConfigured();
         if (p === 'immich') return immichConfigured();
+        // Photos (saved wallpapers) need no external config.
         return true;
     }
 
@@ -48,30 +46,109 @@
         return providerMeta().needsKey && !providerConfigured();
     }
 
-    function unsplashConfigured() {
-        return !!LiveState.unsplashKey;
+    // Free providers shipped in-app (no key / share link): the saved-photos pool.
+    function freeSourceKeys() {
+        return ['photos'];
     }
 
-    function mixEnabledMap() {
+    function sourceConfigured(key) {
+        if (key === 'photos') return !!(window.Wallpaper && Wallpaper.savedPool && Wallpaper.savedPool().length);
+        if (key === 'immich') return immichConfigured();
+        return freeSourceKeys().indexOf(key) >= 0;
+    }
+
+    // Sources the user can play (Settings picker) — no Mix roster anymore. Both remaining
+    // sources are listed; configuration (share link / saved pool) is checked elsewhere.
+    function enabledSourceKeys() {
+        return SOURCE_NAMES.filter(mixSourceOn);
+    }
+
+    function providerLabelFor(key) {
+        var meta = PROVIDERS.find(function (x) { return x.key === key; });
+        return meta ? meta.label : key;
+    }
+
+    // Mix never applies (single/few sources, no Mix mode). Kept for callers that
+    // branch on it so the app runs with Mix fully deactivated.
+    function mixModeOn() {
+        return false;
+    }
+
+    function deriveLiveProvider() {
+        var on = enabledSourceKeys();
+        if (on.length === 1) return on[0];
+        var cur = provider();
+        if (on.indexOf(cur) >= 0) return cur;
+        return on[0] || 'immich';
+    }
+
+    // One-shot: old prefs had liveProvider=single. Point it at a valid source.
+    function migrateLiveMultiSelect() {
         var p = window.Prefs && Prefs.get().wallpaper;
-        return (p && p.mixEnabled && typeof p.mixEnabled === 'object') ? p.mixEnabled : {};
+        if (!p || p.liveMultiSelect) return;
+        var prov = p.liveProvider || 'immich';
+        if (prov != null && prov !== 'mix' && SOURCE_NAMES.indexOf(prov) >= 0) {
+            // Valid source already.
+        } else if (prov === 'mix') {
+            p.liveProvider = 'immich';
+        }
+        p.liveMultiSelect = true;
+        Prefs.save();
     }
 
+    function resetStream() {
+        LiveState.stream = {
+            sourceIndex: 0,
+            immichPage: 1,
+            immichAlbum: null,
+            immichWrapped: false,
+            queues: emptyQueues(),
+            plan: [],
+            filling: null
+        };
+    }
+
+    // Screen saver / focus choice: only liveProvider changes.
+    function selectLiveProvider(key) {
+        var p = window.Prefs && Prefs.get().wallpaper;
+        if (!p) return null;
+        var choices = switchableProviders();
+        if (choices.indexOf(key) < 0) return null;
+        if (key === p.liveProvider) return key;
+        p.liveProvider = key;
+        p.liveKey = '';
+        p.lastChange = Date.now();
+        Prefs.save();
+        switchProvider();
+        return key;
+    }
+
+    // Settings single source picker (Mix removed).
+    function setSoloProvider(key) {
+        var p = window.Prefs && Prefs.get().wallpaper;
+        if (!p || SOURCE_NAMES.indexOf(key) < 0) return provider();
+        p.liveProvider = key;
+        Prefs.save();
+        return key;
+    }
+
+    // Mix was removed — a no-op kept for callers / tests of the old toggle.
+    function setMixMode(on) {
+        var p = window.Prefs && Prefs.get().wallpaper;
+        if (!p) return false;
+        if (on) p.liveProvider = 'immich';
+        Prefs.save();
+        return false;
+    }
+
+    // Toggle a source in the (former) Mix roster. Kept for callers; only immich/photos now.
     function mixSourceOn(key) {
-        return mixEnabledMap()[key] !== false;
+        return SOURCE_NAMES.indexOf(key) >= 0;
     }
 
     function defaultMixEnabled() {
-        // Wallhaven and Saved photos default off so existing Mix rosters do not suddenly include them.
-        return {
-            photos: false,
-            bing: true,
-            nasa: true,
-            wikimedia: true,
-            wallhaven: false,
-            unsplash: true,
-            immich: true
-        };
+        // Immich on, photos on — only the two remaining sources.
+        return { immich: true, photos: true };
     }
 
     function ensureMixEnabledMap(p) {
@@ -86,193 +163,27 @@
         return p.mixEnabled;
     }
 
-    // Free providers shipped in-app (no key / share link).
-    function freeSourceKeys() {
-        return ['bing', 'nasa', 'wikimedia', 'wallhaven'];
-    }
-
-    function sourceConfigured(key) {
-        if (key === 'photos') return !!(window.Wallpaper && Wallpaper.savedPool && Wallpaper.savedPool().length);
-        if (key === 'unsplash') return unsplashConfigured();
-        if (key === 'immich') return immichConfigured();
-        return freeSourceKeys().indexOf(key) >= 0;
-    }
-
-    // Sources the user has toggled on (Settings multi-select) — Mix roster.
-    function enabledSourceKeys() {
-        return SOURCE_NAMES.filter(mixSourceOn);
-    }
-
     function mixSourceLabels() {
-        return orderedMixKeys().map(function (k) {
+        return enabledSourceKeys().map(function (k) {
             var meta = PROVIDERS.find(function (x) { return x.key === k; });
             return meta ? meta.label : k;
         });
     }
 
     /*
-     * Screen saver ↑↓: every configured provider, plus Mix when Settings has 2+
-     * enabled usable chips. Mix always uses that Settings roster; solo never
-     * rewrites the chips.
+     * Screen saver ↑↓: every configured provider (no Mix anymore).
      */
     function switchableProviders() {
-        var list = SOURCE_NAMES.filter(sourceConfigured);
-        if (enabledSourceKeys().filter(sourceConfigured).length >= 2) {
-            list = list.concat(['mix']);
-        }
-        return list;
+        return SOURCE_NAMES.filter(sourceConfigured);
     }
 
-    function providerLabelFor(key) {
-        var meta = PROVIDERS.find(function (x) { return x.key === key; });
-        return meta ? meta.label : key;
-    }
-
-    function mixModeOn() {
-        return provider() === 'mix';
-    }
-
-    // Kept for tests / callers: what Settings would use if Mix were derived from chips.
-    function deriveLiveProvider() {
-        var on = enabledSourceKeys();
-        if (mixModeOn()) return on.length ? 'mix' : 'bing';
-        if (on.length === 1) return on[0];
-        var cur = provider();
-        if (cur !== 'mix' && on.indexOf(cur) >= 0) return cur;
-        return on[0] || 'bing';
-    }
-
-    // One-shot: old prefs had liveProvider=single with mixEnabled all-true. Collapse
-    // the map to that single source so multi-select chips match what Live was using.
-    function migrateLiveMultiSelect() {
-        var p = window.Prefs && Prefs.get().wallpaper;
-        if (!p || p.liveMultiSelect) return;
-        ensureMixEnabledMap(p);
-        var prov = p.liveProvider || 'bing';
-        if (prov !== 'mix' && SOURCE_NAMES.indexOf(prov) >= 0) {
-            SOURCE_NAMES.forEach(function (k) {
-                p.mixEnabled[k] = (k === prov);
-            });
-        }
-        p.liveMultiSelect = true;
-        Prefs.save();
-    }
-
-    function resetStream() {
-        LiveState.stream = {
-            sourceIndex: 0,
-            bing: 0,
-            bingWrapped: false,
-            nasa: 0,
-            wiki: 0,
-            wallhavenPage: 1,
-            wallhavenSeed: '',
-            wallhavenWrapped: false,
-            wallhavenTopicCursor: 0,
-            wallhavenTopicSearches: {},
-            unsplash: 0,
-            immichPage: 1,
-            immichAlbum: null,
-            immichWrapped: false,
-            queues: emptyQueues(),
-            plan: [],
-            filling: null
-        };
-    }
-
-    // Screen saver / focus choice: only liveProvider changes; mixEnabled stays Settings-owned.
-    function selectLiveProvider(key) {
-        var p = window.Prefs && Prefs.get().wallpaper;
-        if (!p) return null;
-        ensureMixEnabledMap(p);
-        var choices = switchableProviders();
-        if (choices.indexOf(key) < 0) return null;
-        if (key === p.liveProvider) return key;
-        p.liveProvider = key;
-        p.liveKey = '';
-        p.lastChange = Date.now();
-        Prefs.save();
-        switchProvider();
-        return key;
-    }
-
-    // Settings Mix toggle: On → liveProvider=mix (roster = mixEnabled).
-    // Off → one radio source; mixEnabled keeps the Mix roster for later.
-    function setMixMode(on) {
-        var p = window.Prefs && Prefs.get().wallpaper;
-        if (!p) return mixModeOn();
-        ensureMixEnabledMap(p);
-        var prev = p.liveProvider || 'bing';
-        if (on) {
-            if (!enabledSourceKeys().length) p.mixEnabled.bing = true;
-            p.liveProvider = 'mix';
-        } else {
-            var onKeys = enabledSourceKeys();
-            if (prev !== 'mix' && onKeys.indexOf(prev) >= 0) {
-                p.liveProvider = prev;
-            } else {
-                p.liveProvider = onKeys[0] || 'bing';
-                if (!onKeys.length) p.mixEnabled.bing = true;
-            }
-        }
-        Prefs.save();
-        return p.liveProvider === 'mix';
-    }
-
-    // Mix Off: pick the single source to browse / play (does not clear the Mix roster).
-    function setSoloProvider(key) {
-        var p = window.Prefs && Prefs.get().wallpaper;
-        if (!p || SOURCE_NAMES.indexOf(key) < 0) return provider();
-        ensureMixEnabledMap(p);
-        p.mixEnabled[key] = true;
-        p.liveProvider = key;
-        Prefs.save();
-        return key;
-    }
-
-    /*
-     * Soft coerce only: empty roster → Bing; invalid solo → first enabled.
-     * Does not force Mix from chip count — Mix On/Off is an explicit Settings toggle.
-     */
-    function syncLiveProvider() {
-        var p = window.Prefs && Prefs.get().wallpaper;
-        if (!p) return false;
-        migrateLiveMultiSelect();
-        ensureMixEnabledMap(p);
-        var prev = p.liveProvider || 'bing';
-        // Saved photos is picked on its own (not a Mix roster source): keep it while it has pictures.
-        if (prev === 'photos' && sourceConfigured('photos')) return false;
-        var on = enabledSourceKeys();
-        if (!on.length) {
-            p.mixEnabled.bing = true;
-            if (prev === 'mix') p.liveProvider = 'mix';
-            else p.liveProvider = 'bing';
-        } else if (prev === 'mix') {
-            // Mix On: keep mix even with one source.
-            p.liveProvider = 'mix';
-        } else if (SOURCE_NAMES.indexOf(prev) < 0 || on.indexOf(prev) < 0) {
-            p.liveProvider = on[0];
-        }
-        var next = p.liveProvider || 'bing';
-        if (next !== prev) Prefs.save();
-        return next !== prev;
-    }
-
-    // Toggle a source in the Mix roster. Keeps at least one on. Returns the new on-state.
     function setMixSource(key, on) {
         var p = window.Prefs && Prefs.get().wallpaper;
         if (!p) return mixSourceOn(key);
         ensureMixEnabledMap(p);
         if (SOURCE_NAMES.indexOf(key) < 0) return mixSourceOn(key);
-        if (!on) {
-            var still = SOURCE_NAMES.filter(function (k) {
-                return k !== key && p.mixEnabled[k] !== false;
-            });
-            if (!still.length) return true; // refuse to disable the last source
-        }
         p.mixEnabled[key] = !!on;
         Prefs.save();
-        // Caller (Settings) updates liveProvider and re-renders; avoid notify races.
         return !!on;
     }
 
@@ -285,23 +196,35 @@
         Prefs.save();
     }
 
+    /* Coerce an invalid/removed liveProvider to a working source. */
+    function syncLiveProvider() {
+        var p = window.Prefs && Prefs.get().wallpaper;
+        if (!p) return false;
+        migrateLiveMultiSelect();
+        var prev = p.liveProvider || 'immich';
+        if (prev === 'mix') p.liveProvider = 'immich';
+        if (SOURCE_NAMES.indexOf(p.liveProvider) < 0) {
+            var on = enabledSourceKeys();
+            p.liveProvider = on[0] || 'immich';
+        }
+        var next = p.liveProvider || 'immich';
+        if (next !== prev) Prefs.save();
+        return next !== prev;
+    }
+
     /*
-     * Provider focus change (SS Up/Down, Settings chips). Drop shown history so Home/SS do not
+     * Provider focus change (settings / SS Up/Down). Drop shown history so Home/SS do not
      * keep the previous photo, then rebuild the plan for the new focus. Keep each source’s
-     * queue, fetch cursors, and pick catalog so returning to Bing/NASA/… continues where it
-     * left off instead of restarting at the first picture. Settings that invalidate a source
-     * (Wallhaven category, Immich link, …) still reset that source themselves.
-     * Settings calls ensureLive(true); SS calls takeNext — both kick plan fill after the first frame.
+     * queue and fetch cursors so returning to Immich continues where it left off.
      */
     function switchProvider() {
         var prev = '';
         if (LiveState.items.length && LiveState.items[LiveState.items.length - 1].source) {
             prev = LiveState.items[LiveState.items.length - 1].source;
-        } else if (LiveState.cachedProvider && LiveState.cachedProvider !== 'mix') {
+        } else if (LiveState.cachedProvider) {
             prev = LiveState.cachedProvider;
         }
         var want = provider();
-        var toMix = want === 'mix';
         LiveState.generation++;
         LiveState.fetching = false;
         LiveState.lastFailure = 0;
@@ -310,9 +233,8 @@
         LiveState.items = [];
         LiveState.fetchedDay = '';
         LiveState.cachedProvider = want;
-        // Mix: avoid re-painting the source you just left on the first frame only.
-        LiveState.avoidSource = (toMix && prev) ? prev : '';
-        resetMixWarm();
+        LiveState.avoidSource = (want && prev && prev !== want) ? prev : '';
+        LiveState.stream.plan = [];
         LiveState.stream.filling = null;
         LiveState.planUniqueExhausted = false;
         // Cancel in-flight fills; keep buffered photos so resume stays warm.
@@ -320,15 +242,6 @@
             var q = sourceQueue(name);
             if (q) q.filling = null;
         });
-        if (toMix) {
-            // Do not immediately re-show the left source from a leftover solo plan.
-            LiveState.stream.plan = [];
-        } else {
-            LiveState.stream.plan = (LiveState.stream.plan || []).filter(function (w) {
-                return w && w.source === want;
-            });
-        }
-        // Persist queues + cursors under the new focus (do not wipe the Live cache).
         try {
             if (window.LiveSources && LiveSources.cache && LiveSources.cache.saveCache) {
                 LiveSources.cache.saveCache(want, true);
@@ -339,7 +252,7 @@
 
     window.LiveRoster = {
         configure: configure,
-        mixEnabledMap: mixEnabledMap,
+        mixEnabledMap: function () { return (window.Prefs && Prefs.get().wallpaper) ? (Prefs.get().wallpaper.mixEnabled || {}) : {}; },
         mixSourceOn: mixSourceOn,
         defaultMixEnabled: defaultMixEnabled,
         ensureMixEnabledMap: ensureMixEnabledMap,
@@ -347,7 +260,6 @@
         freeSourceKeys: freeSourceKeys,
         sourceConfigured: sourceConfigured,
         providerConfigured: providerConfigured,
-        unsplashConfigured: unsplashConfigured,
         immichConfigured: immichConfigured,
         provider: provider,
         providerMeta: providerMeta,

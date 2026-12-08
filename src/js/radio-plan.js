@@ -1,6 +1,8 @@
 /*
  * Radio decisions with no audio, timers, or UI: which station Next moves to, and what a failed
  * stream does next. music.js does the playing; these functions only decide. Exposed on window.RadioPlan.
+ * SomaFM and Radio Record were cut — the radio is driven by Your list (custom streams) and
+ * favourites/playlists from Subsonic.
  */
 (function () {
     'use strict';
@@ -9,11 +11,10 @@
     var SKIP_MIRRORS = 2;
 
     // The list Next steps through, from plain inputs:
-    //   mode       'all' | 'radio' | 'somafm' | 'favourites' | 'list'
+    //   mode       'all' | 'radio' | 'favourites' | 'list'
     //   stations   radio stations ({ id, ... })
     //   customs    Your list stations ({ id: 'custom:…', ... })
-    //   somaGroups SomaFM groups ({ genre, channels: [{ id, genres, pls, ... }] })
-    //   favourites saved entries ({ type: 'station' | 'custom' | 'soma' | 'playlist', id, pls?, title? })
+    //   favourites saved entries ({ type: 'station' | 'custom' | 'playlist', id, pls?, title? })
     function navList(input) {
         var items = [];
         var stations = input.stations || [];
@@ -30,8 +31,6 @@
                 } else if (f.type === 'custom') {
                     var cf = customs.find(function (s) { return String(s.id) === String(f.id); });
                     if (cf) items.push({ key: cf.id, station: cf });
-                } else if (f.type === 'soma' && f.pls) {
-                    items.push({ key: 'somafm:' + f.id, soma: { id: f.id, title: f.title, genres: [f.genre], pls: f.pls } });
                 } else if (f.type === 'playlist' && f.id) {
                     items.push({
                         key: 'playlist:' + String(f.id),
@@ -45,16 +44,7 @@
             stations.forEach(function (st) { items.push({ key: st.id, station: st }); });
             return items;
         }
-        if (input.mode === 'somafm') {
-            (input.somaGroups || []).forEach(function (g) {
-                g.channels.forEach(function (c) { items.push({ key: 'somafm:' + c.id, soma: c }); });
-            });
-            return items;
-        }
         stations.forEach(function (st) { items.push({ key: st.id, station: st }); });
-        (input.somaGroups || []).forEach(function (g) {
-            g.channels.forEach(function (c) { items.push({ key: 'somafm:' + c.id, soma: c }); });
-        });
         customs.forEach(function (st) { items.push({ key: st.id, station: st }); });
         return items;
     }

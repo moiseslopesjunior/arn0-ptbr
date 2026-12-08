@@ -1,6 +1,6 @@
 /*
- * Live wallpaper pool primitives: the per-source queues, duplicate checks, slot order, Mix order and
- * pool sizes. Both the plan (live-queue.js) and the fill (live-fill.js) layers build on these.
+ * Live wallpaper pool primitives: the per-source queues, duplicate checks, slot order and pool
+ * sizes. Both the plan (live-queue.js) and the fill (live-fill.js) layers build on these.
  * Shared state is in live-state.js; roster answers come from live-roster.js.
  */
 (function () {
@@ -8,11 +8,6 @@
 
     var LIVE_POOLS = LiveCore.LIVE_POOLS;
     var SOURCE_NAMES = LiveCore.SOURCE_NAMES;
-    var BING_WINDOW = LiveCore.BING_WINDOW;
-    var MIX_AHEAD_BOOT = LiveCore.MIX_AHEAD_BOOT;
-    var MIX_AHEAD_FULL = LiveCore.MIX_AHEAD_FULL;
-    var MIX_PLAN_BOOT = LiveCore.MIX_PLAN_BOOT;
-    var MIX_PLAN_FULL = LiveCore.MIX_PLAN_FULL;
     var shuffleOn = LiveCore.shuffleOn;
     var provider = LiveRoster.provider;
     var enabledSourceKeys = LiveRoster.enabledSourceKeys;
@@ -22,7 +17,7 @@
     // Enabled chips that can actually fetch right now (stable SOURCE_NAMES order).
     function readyMixKeys() {
         var on = enabledSourceKeys().filter(sourceConfigured);
-        // Nothing ready (e.g. only Unsplash/Immich on, no key yet) → use free in-app sources.
+        // Nothing ready (e.g. only Immich on, no share link yet) → use in-app sources.
         var keys = on.length ? on : freeSourceKeys();
         return SOURCE_NAMES.filter(function (k) { return keys.indexOf(k) >= 0; });
     }
@@ -60,9 +55,7 @@
 
     function streamKeys() {
         var p = provider();
-        if (p === 'mix') return orderedMixKeys();
-        // Solo focus always stays on that key. Unconfigured Immich/Unsplash → empty
-        // stream (setup status), never silent free-source Mix.
+        // Solo focus always stays on that key. Unconfigured Immich → empty stream.
         return sourceConfigured(p) ? [p] : [];
     }
 
@@ -121,41 +114,19 @@
     function sourceAhead() { return livePool().ahead; }
 
     function planSize() {
-        var n = livePool().plan;
-        // Mix: keep the upcoming list short so APIs are not all hit at once.
-        if (provider() === 'mix') {
-            n = Math.min(n, LiveState.mixWarmPhase === 'boot' ? MIX_PLAN_BOOT : MIX_PLAN_FULL);
-        }
-        if (provider() === 'bing') n = Math.min(n, BING_WINDOW);
-        return n;
+        return livePool().plan;
     }
 
     function pickBatch() {
-        var n = livePool().pick;
-        if (provider() === 'bing') n = Math.min(n, BING_WINDOW);
-        return n;
+        return livePool().pick;
     }
 
-    // Effective per-source queue target (Mix stays shallow; solo uses livePool).
+    // Effective per-source queue target.
     function effectiveAhead() {
-        var n;
-        if (provider() !== 'mix') n = sourceAhead();
-        else if (LiveState.mixWarmPhase === 'full') n = Math.min(MIX_AHEAD_FULL, sourceAhead());
-        else n = Math.min(MIX_AHEAD_BOOT, sourceAhead());
-        if (provider() === 'bing') n = Math.min(n, BING_WINDOW);
-        return n;
+        return sourceAhead();
     }
 
-    function resetMixWarm() {
-        LiveState.mixWarmPhase = 'boot';
-        if (LiveState.mixGrowTimer) {
-            clearTimeout(LiveState.mixGrowTimer);
-            LiveState.mixGrowTimer = null;
-        }
-    }
-
-    // Mix: strict round-robin over orderedMixKeys (Shuffle only changed that order).
-    // Honour avoidSource so the first Mix frame after a switch is not the provider you left.
+    // Strict round-robin over orderedMixKeys (Shuffle only changed that order).
     function nextSlotStart(keys) {
         if (!keys.length) return 0;
         if (keys.length === 1) return 0;
@@ -185,6 +156,5 @@
         planSize: planSize,
         pickBatch: pickBatch,
         effectiveAhead: effectiveAhead,
-        resetMixWarm: resetMixWarm,
     };
 })();
