@@ -68,7 +68,7 @@ jobs:
 
             Rolling unsigned `.wgt` from `main` (`${{ github.sha }}`).
             Install with [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung) → Custom WGT
-            (signs on install). App id remains `Arn0Lnchr0.Launcher`.
+            (signs on install). App id remains `Arn0PtBr01.Launcher`.
           files: |
             dist/Arn0Plus-*.wgt
             dist/Arn0Plus-*.wgt.sha256

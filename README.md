@@ -4,9 +4,9 @@ Launcher minimalista para Samsung Tizen TV, em **português do Brasil** — rel�
 entradas de console, fotos ao vivo e música do seu próprio servidor.
 
 Fork do [dx616b/arn0-tv](https://github.com/dx616b/arn0-tv) (que é fork de
-[NelsonEU/arn0-tv](https://github.com/NelsonEU/arn0-tv)). Na TV o nome continua **Arn0+**;
-o app id permanece `Arn0Lnchr0.Launcher` para o mapeamento do botão Home / Vetro continuar
-compatível com o upstream.
+[NelsonEU/arn0-tv](https://github.com/NelsonEU/arn0-tv)). Na TV o nome é **Arn0 PT-BR** e o
+app id único é `Arn0PtBr01.Launcher` (`package="Arn0PtBr01"`), separado do upstream para a TV
+nunca confundir os pacotes nem oferecer atualização do upstream por cima da tradução.
 
 > ⚠️ **Use por sua conta e risco.** Configurar isso como o botão Home da TV altera preferências
 > não documentadas pela Samsung. Veja [docs/setup-tv.md](docs/setup-tv.md).
@@ -39,6 +39,15 @@ Este fork foi feito **sob medida para Moisés** e difere do upstream nos seguint
 - **SomaFM** e **Radio Record** foram **removidos**.
 - Ficou **apenas o Subsonic** (seu servidor), mantendo as **streams personalizadas ("Your list")**
   e as **favoritas / playlists** vindas do Subsonic.
+
+### 🆔 Identificador único (`Arn0PtBr01.Launcher`)
+
+- O app usa `package="Arn0PtBr01"`, `id="Arn0PtBr01.Launcher"` e nome exibido **Arn0 PT-BR**,
+  separado do upstream.
+- Assim a TV trata o fork como um app próprio e nunca oferece a atualização do upstream por cima
+  da tradução em pt-BR.
+- Por ter um id diferente, a instalação entra como um app novo na TV (basta remapear o botão
+  Home / Vetro para `Arn0PtBr01.Launcher`).
 
 ### ♻️ Limpeza
 

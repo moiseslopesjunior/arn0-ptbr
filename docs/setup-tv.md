@@ -17,7 +17,7 @@ helper run elsewhere; the calls have not been validated on other hardware.
 | Model | QE65Q70BATXXC (Samsung Q70B, 2022) |
 | Firmware | T-PTMDEUC-1720.7 |
 | Platform | Tizen 6.5, armv7 / 32-bit |
-| Launcher app id | `Arn0Lnchr0.Launcher` |
+| Launcher app id | `Arn0PtBr01.Launcher` |
 | Developer user | UID 901, no root |
 
 No compatibility claim for any other model, year or firmware. Tizen 7/8/9 TVs, The Frame, and
@@ -82,8 +82,8 @@ back unchanged:
 
 | Setting | From | To |
 | --- | --- | --- |
-| `main` app-control operation (via `app_operation_set_current_app`) | `com.samsung.tv.csfs` | `Arn0Lnchr0.Launcher` |
-| `db/appfw/home_appid` | `com.samsung.tv.csfs` | `Arn0Lnchr0.Launcher` |
+| `main` app-control operation (via `app_operation_set_current_app`) | `com.samsung.tv.csfs` | `Arn0PtBr01.Launcher` |
+| `db/appfw/home_appid` | `com.samsung.tv.csfs` | `Arn0PtBr01.Launcher` |
 | `db/menu/smart_hub/ontvsetting/auto_start` | saved baseline (`1` on reference TV) | same value |
 
 It reads three further keys (`db/appfw/startup_appid`, `db/appfw/booting_appid_backup`,
